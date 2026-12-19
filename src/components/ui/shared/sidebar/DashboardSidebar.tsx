@@ -1,11 +1,24 @@
+import { LogOut } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { useAuthStore } from "@/pages/auth/authStore";
+import { ROUTES } from "@/routes/routePaths";
 import { navigationLinks } from "./navigation";
 import UserContainer from "../UserContainer";
-import { useAuthStore } from "@/pages/auth/authStore";
 
 export function DashboardSidebar() {
   const navigate = useNavigate();
-  const user = useAuthStore(state => state.user);
+  const queryClient = useQueryClient();
+  const user = useAuthStore((state) => state.user);
+  const clearSession = useAuthStore((state) => state.clearSession);
+
+  const handleLogout = () => {
+    clearSession();
+    queryClient.clear();
+    navigate(ROUTES.LOGIN, { replace: true });
+  };
+
   return (
     <>
       <aside className="flex flex-col w-60 p-4">
@@ -19,7 +32,7 @@ export function DashboardSidebar() {
         </div>
         <div className="mt-6 ">
           {navigationLinks.map((group) => (
-            <div  key={group.items[0].title}>
+            <div key={group.items[0].title}>
               <h3 className="text-[11px] pl-3">{group.title}</h3>
 
               {group.items.map((item) => {
@@ -43,7 +56,17 @@ export function DashboardSidebar() {
             </div>
           ))}
         </div>
-        <UserContainer name={user?.name} role={user?.role} />
+        <div className="mt-auto mb-2 flex flex-col gap-2">
+          <UserContainer name={user?.name} role={user?.role} />
+          <Button
+            type="button"
+            onClick={handleLogout}
+            className="w-full cursor-pointer bg-red-600 text-white hover:bg-red-700"
+          >
+            <LogOut className="size-4" />
+            Logout
+          </Button>
+        </div>
       </aside>
     </>
   );

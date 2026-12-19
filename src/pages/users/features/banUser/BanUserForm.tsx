@@ -1,21 +1,24 @@
+import { useMemo } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
 import { FormField } from "@/components/ui/shared/FormField";
 import {
   BAN_CONFIRM_WORD,
-  banUserSchema,
+  createBanUserSchema,
   type BanUserFormValues,
 } from "../banUser/banUserSchema";
 import { inputClass } from "../utils";
-import { CustomButton } from "@/components/ui/shared/CustomBtn";
-import { useWatch } from "react-hook-form";
+import { CustomButton, type CustomButtonColor } from "@/components/ui/shared/CustomBtn";
 
 type Props = {
   onSubmit: (values: BanUserFormValues) => void;
   onCancel: () => void;
   isPending: boolean;
   serverError: string | null;
+  confirmWord?: string;
+  submitTitle?: string;
+  submitColor?: CustomButtonColor;
 };
 
 export function BanUserForm({
@@ -23,14 +26,22 @@ export function BanUserForm({
   onCancel,
   isPending,
   serverError,
+  confirmWord = BAN_CONFIRM_WORD,
+  submitTitle = "Ban user",
+  submitColor = "red",
 }: Props) {
+  const schema = useMemo(
+    () => createBanUserSchema(confirmWord),
+    [confirmWord]
+  );
+
   const {
     control,
     register,
     handleSubmit,
     formState: { errors },
   } = useForm<BanUserFormValues>({
-    resolver: zodResolver(banUserSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       confirmation: "",
     },
@@ -40,10 +51,9 @@ export function BanUserForm({
     control,
     name: "confirmation",
   });
-  
-  // The Ban button stays disabled until the admin types BAN
-  const confirmed = confirmation?.trim() === BAN_CONFIRM_WORD;
 
+  // The action button stays disabled until the admin types the confirmation word
+  const confirmed = confirmation?.trim() === confirmWord;
 
   return (
     <form
@@ -63,7 +73,7 @@ export function BanUserForm({
       <FormField
         label={
           <>
-            Type <strong>{BAN_CONFIRM_WORD}</strong> to confirm
+            Type <strong>{confirmWord}</strong> to confirm
           </>
         }
         htmlFor="ban-confirmation"
@@ -75,7 +85,7 @@ export function BanUserForm({
           autoComplete="off"
           autoCapitalize="characters"
           spellCheck={false}
-          placeholder={BAN_CONFIRM_WORD}
+          placeholder={confirmWord}
           disabled={isPending}
           aria-invalid={!!errors.confirmation}
           aria-describedby={
@@ -97,8 +107,8 @@ export function BanUserForm({
         </button>
         <CustomButton
           type="submit"
-          title="Ban user"
-          color="red"
+          title={submitTitle}
+          color={submitColor}
           loading={isPending}
           disabled={!confirmed}
         />

@@ -39,15 +39,22 @@ export function getAddUserErrorMessage(error: unknown): string {
   return "Something went wrong. Please try again.";
 }
 
-export function getBanUserErrorMessage(error: unknown): string {
+export function getBanUserErrorMessage(error: unknown, blocked = true): string {
   if (axios.isAxiosError(error)) {
     if (!error.response) return "Can't reach the server. Check your connection.";
     switch (error.response.status) {
-      case 403: return "You don't have permission to ban users.";
-      case 404: return "This user no longer exists.";
-      case 409: return "This user is already banned.";
+      case 403:
+        return blocked
+          ? "You don't have permission to ban users."
+          : "You don't have permission to remove bans.";
+      case 404:
+        return "This user no longer exists.";
+      case 409:
+        return blocked
+          ? "This user is already banned."
+          : "This user is already active.";
     }
-    const message = error.response.data?.message; 
+    const message = error.response.data?.message;
     if (typeof message === "string") return message;
   }
   return "Something went wrong. Please try again.";

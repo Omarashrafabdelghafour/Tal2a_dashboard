@@ -11,8 +11,8 @@ export const getUsersAPI = async (
       params: {
         page: query.page,
         limit: query.limit,
-        search: query.search,
-        role: query.role,
+        search: query.search || undefined,
+        role: query.role || undefined,
         blocked: query.blocked,
       },
       signal, // lets react-query cancel stale requests

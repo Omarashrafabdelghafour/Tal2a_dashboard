@@ -1,7 +1,9 @@
 import axiosInstance from "@/lib/axios";
-import type { BanUserFormValues } from "./banUserSchema";
 
-export type BanUserVars = { userId: string; values: BanUserFormValues };
+export type BanUserVars = {
+  userId: string;
+  blocked: boolean;
+};
 
 type BanUserRequest = {
   blocked: boolean;
@@ -9,14 +11,17 @@ type BanUserRequest = {
 
 export type BanUserResponse = { user: { _id: string; blocked: boolean } };
 
-export const banUserAPI = async ({ userId }: BanUserVars): Promise<BanUserResponse> => {
-  const payload: BanUserRequest = {
-    blocked: true,
-  };
+export const banUserAPI = async ({
+  userId,
+  blocked,
+}: BanUserVars): Promise<BanUserResponse> => {
+  const encodedId = encodeURIComponent(userId);
+  const endpoint = blocked
+    ? `/admin-dashboard/users/${encodedId}/ban`
+    : `/admin-dashboard/users/${encodedId}`;
 
-  const { data } = await axiosInstance.patch<BanUserResponse>(
-    `admin-dashboard/users/${encodeURIComponent(userId)}/ban`,
-    payload
-  );
+  const payload: BanUserRequest = { blocked };
+
+  const { data } = await axiosInstance.patch<BanUserResponse>(endpoint, payload);
   return data;
 };

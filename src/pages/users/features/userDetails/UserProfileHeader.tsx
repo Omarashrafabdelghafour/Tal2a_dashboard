@@ -52,14 +52,13 @@ export function UserProfileHeader({ user }: { user: User }) {
           ))}
         </p>
       </div>
-      {!user.blocked && (
-        <BanUserButton
-          user={{
-            id: user._id,
-            name: user.username,
-          }}
-        />
-      )}
+      <BanUserButton
+        mode={user.blocked ? "unban" : "ban"}
+        user={{
+          id: user._id,
+          name: user.username,
+        }}
+      />
     </header>
   );
 }

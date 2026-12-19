@@ -6,11 +6,34 @@ export function AuthBootstrap({ children }: { children: React.ReactNode }) {
   const isInitialized = useAuthStore((s) => s.isInitialized);
 
   useEffect(() => {
+    const store = useAuthStore.getState();
+    store.syncFromStorage();
+
+    const { accessToken, refreshToken, expiresAt, clearSession, setInitialized } =
+      useAuthStore.getState();
+
+    if (expiresAt !== null && Date.now() >= expiresAt) {
+      clearSession();
+      setInitialized();
+      return;
+    }
+
+    if (accessToken) {
+      setInitialized();
+      return;
+    }
+
+    if (!refreshToken) {
+      clearSession();
+      setInitialized();
+      return;
+    }
+
     refreshAccessToken()
       .catch(() => {
-        useAuthStore.getState().clearSession();
+        clearSession();
       })
-      .finally(() => useAuthStore.getState().setInitialized());
+      .finally(() => setInitialized());
   }, []);
 
   if (!isInitialized) {

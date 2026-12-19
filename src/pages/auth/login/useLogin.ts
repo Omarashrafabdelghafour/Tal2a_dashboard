@@ -14,7 +14,8 @@ export const useLogin = () => {
       setSession({
         accessToken,
         refreshToken,
-        user: {name: admin.name, email: admin.email, role: admin.role, id: admin._id},
+        user: { name: admin.name, email: admin.email, role: admin.role, id: admin._id },
+        resetExpiry: true,
       });
       queryClient.setQueryData(["auth", "me"], admin);
     },

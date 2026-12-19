@@ -7,10 +7,19 @@ type Props = {
   isLoading: boolean;     // first load (no data yet)
   isRefreshing: boolean;  // refetching with the previous rows still on screen
   isError: boolean;
+  hasActiveFilters?: boolean;
   onRetry: () => void;
 };
 
-export function UsersTable({ users,  limit, isLoading, isRefreshing, isError, onRetry }: Props) {
+export function UsersTable({
+  users,
+  limit,
+  isLoading,
+  isRefreshing,
+  isError,
+  hasActiveFilters = false,
+  onRetry,
+}: Props) {
   const colCount = columns.length;
 
   return (
@@ -54,7 +63,7 @@ export function UsersTable({ users,  limit, isLoading, isRefreshing, isError, on
            : users.length === 0 ? (
             <tr>
               <td colSpan={colCount} className="px-4 py-16 text-center text-sm text-gray-500">
-                No users yet.
+                {hasActiveFilters ? "No users match your search or filters." : "No users yet."}
               </td>
             </tr>
           ) 
