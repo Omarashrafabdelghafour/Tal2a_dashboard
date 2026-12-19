@@ -1,0 +1,38 @@
+import { BrowserRouter, Route, Routes } from "react-router-dom"
+import { ROUTES } from "./routePaths"
+import { LoginPage } from "../pages/auth/login/LoginPage"
+import { DashboardPage } from "../pages/dashboard/DashboardPage"
+import { DriversPage } from "@/pages/drivers/DriversPage"
+import { ProductsPage } from "@/pages/products/ProductsPage"
+import { UsersPage } from "@/pages/users/UsersPage"
+import { VendorsPage } from "@/pages/vendors/VendorsPage"
+import { OrdersPage } from "@/pages/orders/OrdersPage"
+import DashboardLayout from "@/layouts/DashboardLayout"
+import { ProtectedRoute } from "./ProtectedRoute"
+import { UserDetailsPage } from "@/pages/users/UserDetailsPage"
+
+
+export const AppRouter = () => {
+    return (
+        <BrowserRouter>
+            <Routes>
+                {/* public routes */}
+                <Route path={ROUTES.LOGIN} element={<LoginPage />}     />
+
+                {/* protected routes */}
+                <Route element={<ProtectedRoute />}> 
+                <Route element={<DashboardLayout />}>
+                    <Route path={ROUTES.DASHBOARD} element={<DashboardPage />} />
+                    <Route path={ROUTES.PRODUCTS} element={<ProductsPage />} />
+                    <Route path={ROUTES.USERS} element={<UsersPage />} />
+                    <Route path={ROUTES.USERS+"/:id"} element={<UserDetailsPage />} />
+                    <Route path={ROUTES.VENDORS} element={<VendorsPage />} />
+                    <Route path={ROUTES.ORDERS} element={<OrdersPage />} />
+                    <Route path={ROUTES.DRIVERS} element={<DriversPage />} />
+                </Route>
+                </Route>     
+            </Routes>
+
+        </BrowserRouter>
+    );
+}
