@@ -3,7 +3,7 @@ import { getUsersAPI } from "./usersAPI";
 import type { UsersQuery } from "../types";
 
 export const usersKeys = {
-  all: ["users"] as const, // useAddUser / useBanUser invalidate this prefix
+  all: ["users"] as const, // useBanUser invalidates this prefix
   list: (query: UsersQuery) => [...usersKeys.all, "list", query] as const,
 };
 

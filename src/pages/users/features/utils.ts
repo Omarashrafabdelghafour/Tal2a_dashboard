@@ -29,16 +29,6 @@ export const initialsOf = (name: string) =>
 
 export const shortId = (id: string) => `#${id.slice(-6).toUpperCase()}`;
 
-export function getAddUserErrorMessage(error: unknown): string {
-  if (axios.isAxiosError(error)) {
-    if (!error.response) return "Can't reach the server. Check your connection.";
-    if (error.response.status === 403) return "You don't have permission to add users.";
-    const message = error.response.data?.message;
-    if (typeof message === "string") return message;
-  }
-  return "Something went wrong. Please try again.";
-}
-
 export function getBanUserErrorMessage(error: unknown, blocked = true): string {
   if (axios.isAxiosError(error)) {
     if (!error.response) return "Can't reach the server. Check your connection.";

@@ -14,7 +14,7 @@ import { UserDetailsPage } from "@/pages/users/UserDetailsPage"
 
 export const AppRouter = () => {
     return (
-        <BrowserRouter>
+        <BrowserRouter basename={import.meta.env.BASE_URL}>
             <Routes>
                 {/* public routes */}
                 <Route path={ROUTES.LOGIN} element={<LoginPage />}     />

@@ -3,16 +3,8 @@ import { Search, X } from "lucide-react";
 
 import { PageHeader } from "../../components/ui/shared/PageHeader";
 import { StatisticsCard } from "@/components/ui/shared/StatisticsCard";
-import { AddUserButton } from "./features/addUser/AddUserButton";
+import { useTotalCounts } from "@/pages/dashboard/features/useTotalCounts";
 import { UsersTableSection } from "./features/getAllUsers/UsersTableSection";
-
-const statisticsData = [
-  { title: "Total Users", value: 1200, Currency: "EGP", description: "Total number of users", percentage: 5.2 },
-  { title: "Active Users", value: 850, description: "Users active ", percentage: -2.1 },
-  { title: "New Signups", value: 300, description: "Users signed up ", percentage: 10.5 },
-  { title: "Active Users", value: 850, description: "Users active ", percentage: -2.1 },
-  { title: "New Signups", value: 300, description: "Users signed up ", percentage: 10.5 },
-];
 
 export const UsersPage = () => {
   const [searchInput, setSearchInput] = useState("");
@@ -20,6 +12,26 @@ export const UsersPage = () => {
   const [role, setRole] = useState("");
   const [blocked, setBlocked] = useState<boolean | undefined>(undefined);
   const [page, setPage] = useState(1);
+
+  const { data: totalCounts } = useTotalCounts();
+
+  const statisticsData = [
+    {
+      title: "Total Users",
+      value: totalCounts?.totalUsers ?? 0,
+      description: "Total number of users",
+    },
+    {
+      title: "Active Users",
+      value: totalCounts?.totalUnblockedUsers ?? 0,
+      description: "Unblocked user accounts",
+    },
+    {
+      title: "Blocked Users",
+      value: totalCounts?.totalBlockedUsers ?? 0,
+      description: "Blocked user accounts",
+    },
+  ];
 
   const handleSearchSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -38,9 +50,8 @@ export const UsersPage = () => {
       <header className="flex justify-between items-center">
         <PageHeader
           title="Users"
-          description="Everyone who shops on Tal2a. Review flagged accounts, ban or add users."
+          description="Everyone who shops on Tal2a. Review flagged accounts or manage user status."
         />
-        <AddUserButton />
       </header>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -110,14 +121,12 @@ export const UsersPage = () => {
       </div>
 
       <section className="flex gap-3.5 mt-6">
-        {statisticsData.map((stat, index) => (
+        {statisticsData.map((stat) => (
           <StatisticsCard
-            key={index}
+            key={stat.title}
             title={stat.title}
             value={stat.value}
-            currency={stat.Currency}
             description={stat.description}
-            percentage={stat.percentage}
           />
         ))}
       </section>
