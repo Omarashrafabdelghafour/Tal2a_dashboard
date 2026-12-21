@@ -1,4 +1,3 @@
-
 import { Modal } from "@/components/ui/shared/Modal";
 import { AddBrandForm } from "./AddBrandForm";
 
@@ -10,7 +9,7 @@ export function AddBrandModal({ open, onClose }: Props) {
       open={open}
       onClose={onClose}
       title="Add a Brand"
-      description="For customers who order through support. They get an SMS to finish setting up."
+      description="Add a store brand and extract its coordinates from a Google Maps URL."
     >
       {/* Modal renders nothing when closed, so the form (and its state) resets on each open */}
       <AddBrandForm onSuccess={onClose} />
