@@ -2,7 +2,8 @@ import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios";
 import { readStoredSession, useAuthStore } from "../pages/auth/authStore";
 import { useRateLimitStore } from "./rateLimitStore";
 
-const baseURL = import.meta.env.VITE_API_URL;
+const baseURL =
+  import.meta.env.VITE_API_URL || "https://tal2a-staging.onrender.com";
 
 const axiosInstance = axios.create({
   baseURL,
