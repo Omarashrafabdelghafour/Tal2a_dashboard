@@ -1,7 +1,7 @@
 import { useState } from "react";
-import type { User } from "../types";
+import type { User } from "../../../../pages/users/features/types";
 import { useNavigate } from "react-router";
-import { colorFor, initialsOf } from "../utils";
+import { colorFor, initialsOf } from "../../../../pages/users/features/utils";
 
 export function UserCell({ user }: { user: Pick<User, "_id" | "username" | "image_url"> }) {
   const [imageFailed, setImageFailed] = useState(false);

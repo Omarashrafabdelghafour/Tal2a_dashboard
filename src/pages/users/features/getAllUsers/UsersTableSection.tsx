@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { TablePagination } from "./TablePagination";
+import { TablePagination } from "../../../../components/ui/shared/table/TablePagination";
 import type { User } from "../types";
 import { useUsers } from "./useUsers";
 import { UsersTable } from "./UsersTable";

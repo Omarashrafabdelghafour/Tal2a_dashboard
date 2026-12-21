@@ -3,7 +3,7 @@ export const ROUTES = {
     DASHBOARD: "/",
     PRODUCTS:"/products",
     USERS:"/users",
-    VENDORS:"/vendors",
+    BRANDS:"/brands",
     ORDERS:"/orders",
     DRIVERS:"/drivers"
 } as const;

@@ -1,7 +1,7 @@
 import type { User } from "../types";
-import { ContactCell } from "./ContactCell";
-import { RoleBadge } from "./RoleBadge";
-import { UserCell } from "./UserCell";
+import { ContactCell } from "../../../../components/ui/shared/table/ContactCell";
+import { RoleBadge } from "../../../../components/ui/shared/table/RoleBadge";
+import { UserCell } from "../../../../components/ui/shared/table/UserCell";
 import { UserStatusBadge } from "../../../../components/ui/shared/UserStatusBadge";
 
 export type Column = {

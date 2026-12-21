@@ -8,7 +8,7 @@ import {
   createBanUserSchema,
   type BanUserFormValues,
 } from "../banUser/banUserSchema";
-import { inputClass } from "../utils";
+import { inputClass } from "../../../../lib/utils";
 import { CustomButton, type CustomButtonColor } from "@/components/ui/shared/CustomBtn";
 
 type Props = {

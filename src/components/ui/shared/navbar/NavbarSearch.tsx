@@ -7,7 +7,7 @@ type Props = {
 };
 
 export function NavbarSearch({
-  placeholder = "Search orders, users, vendors, drivers...",
+  placeholder = "Search orders, users, Brands, drivers...",
   onSearch,
 }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);

@@ -1,5 +1,5 @@
 import { formatEgyptPhone } from "@/lib/format";
-import type { User } from "../types";
+import type { User } from "../../../../pages/users/features/types";
 
 export function ContactCell({ user }: { user: Pick<User, "email" | "phoneNumber"> }) {
   return (
