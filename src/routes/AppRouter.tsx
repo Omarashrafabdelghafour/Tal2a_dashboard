@@ -10,6 +10,7 @@ import { OrdersPage } from "@/pages/orders/OrdersPage"
 import DashboardLayout from "@/layouts/DashboardLayout"
 import { ProtectedRoute } from "./ProtectedRoute"
 import { UserDetailsPage } from "@/pages/users/UserDetailsPage"
+import {BrandStatsPage} from "@/pages/brands/BrandStatsPage"
 
 
 export const AppRouter = () => {
@@ -27,6 +28,7 @@ export const AppRouter = () => {
                     <Route path={ROUTES.USERS} element={<UsersPage />} />
                     <Route path={ROUTES.USERS+"/:id"} element={<UserDetailsPage />} />
                     <Route path={ROUTES.BRANDS} element={<BrandsPage />} />
+                    <Route path={ROUTES.BRANDS+"/:brandId/:brandName/stats"} element={<BrandStatsPage />} />
                     <Route path={ROUTES.ORDERS} element={<OrdersPage />} />
                     <Route path={ROUTES.DRIVERS} element={<DriversPage />} />
                 </Route>

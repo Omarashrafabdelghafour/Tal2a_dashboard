@@ -191,7 +191,7 @@ export function LoginForm({
               )}
 
               <img
-                src={`${import.meta.env.BASE_URL}tal2a_icon.png`}
+                src={`tal2a_icon.png`}
                 alt="tal2a logo"
                 className={cn(
                   "relative z-10 h-30 w-30 rounded-[22px] transition-transform duration-300",

@@ -25,7 +25,7 @@ export function DashboardSidebar() {
         <div className="flex items-center gap-2 py-3 pl-6 border-b-2 border-primary">
           <img
             className="h-12 w-12"
-            src={`${import.meta.env.BASE_URL}tal2a_icon.png`}
+            src={`tal2a_icon.png`}
             alt="tal2a-image"
           />
           <h2 className="font-bold text-xl">TAL2A</h2>

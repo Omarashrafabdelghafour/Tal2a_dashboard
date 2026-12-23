@@ -16,7 +16,7 @@ export const navigationLinks = [
     items: [
       { title: "Users", url: "/users", icon: Users },
       { title: "Drivers", url: "/drivers", icon: SteeringWheel },
-      { title: "Brands", url: "/Brands", icon: Building },
+      { title: "Brands", url: "/brands", icon: Building },
     ],
   },
   {
