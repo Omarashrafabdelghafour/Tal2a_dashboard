@@ -351,3 +351,22 @@
 .tal2a-fade-up {
   animation: tal2a-fade-up 0.35s ease-out forwards;
 }
+
+.tal2a-coverflow-swiper .swiper-slide-shadow-left,
+.tal2a-coverflow-swiper .swiper-slide-shadow-right {
+  border-radius: 1rem;
+}
+
+.tal2a-coverflow-pagination .swiper-pagination-bullet {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: #d1d5db;
+  opacity: 1;
+  transition: all 0.25s ease;
+}
+
+.tal2a-coverflow-pagination .swiper-pagination-bullet-active {
+  width: 24px;
+  background-color: #064e36;
+}

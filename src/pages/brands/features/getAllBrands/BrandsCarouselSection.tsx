@@ -1,6 +1,7 @@
+import { Link } from "react-router-dom";
+import { BrandCard } from "./BrandCard";
 import { CoverflowCarousel } from "./CoverflowCarousel";
 import { useGetAllBrands } from "./useGetAllBrands";
-import { BrandCard } from "./BrandCard";
 
 export function BrandsCarouselSection() {
   const { data: brands, isPending, isError, refetch } = useGetAllBrands();
@@ -9,7 +10,7 @@ export function BrandsCarouselSection() {
     return (
       <div aria-busy="true" className="flex justify-center gap-6 py-12">
         {Array.from({ length: 3 }, (_, i) => (
-          <div key={i} className="h-56 w-64 animate-pulse rounded-2xl bg-gray-100" />
+          <div key={i} className="h-72 w-64 animate-pulse rounded-2xl bg-gray-100" />
         ))}
       </div>
     );
@@ -18,11 +19,11 @@ export function BrandsCarouselSection() {
   if (isError) {
     return (
       <div role="alert" className="rounded-2xl border border-gray-200 bg-white p-6 text-center">
-        <p className="text-sm text-gray-900">Couldn't load brands.</p>
+        <p className="text-sm text-gray-900">Couldn&apos;t load brands.</p>
         <button
           type="button"
           onClick={() => refetch()}
-          className="mt-3 rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+          className="mt-3 cursor-pointer rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
         >
           Try again
         </button>
@@ -37,8 +38,17 @@ export function BrandsCarouselSection() {
   return (
     <CoverflowCarousel
       items={brands}
-      getKey={(b) => b._id}
-      renderItem={(b) => <BrandCard brand={b} />}
+      getKey={(brand) => brand._id}
+      renderItem={(brand) => (
+        <Link
+          to={`/brands/${encodeURIComponent(brand._id)}/${encodeURIComponent(brand.name)}/stats`}
+          aria-label={`Open ${brand.name}`}
+          draggable={false}
+          className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
+        >
+          <BrandCard brand={brand} />
+        </Link>
+      )}
     />
   );
 }

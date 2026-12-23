@@ -12,9 +12,8 @@ export const BrandsPage = () => {
         />
         <AddBrandButton />
       </section>
-      <section className="mt-20">
-
-      <BrandsCarouselSection />
+      <section className="mt-10">
+        <BrandsCarouselSection />
       </section>
     </>
   );

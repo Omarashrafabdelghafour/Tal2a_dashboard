@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { addBrandAPI } from "./addBrandAPI";
+import { brandsKeys } from "../getAllBrands/brandsKeys";
 import toast from 'react-hot-toast';
 
 export const useAddBrand = () => {
@@ -10,7 +11,7 @@ export const useAddBrand = () => {
     onSuccess: () => {
       // Show toast notification on success
       toast.success('Brand added successfully!');
-      queryClient.invalidateQueries({ queryKey: ["Brands"] });
+      queryClient.invalidateQueries({ queryKey: brandsKeys.all });
     },
   });
 };

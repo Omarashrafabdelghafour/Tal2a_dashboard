@@ -1,69 +1,100 @@
+import { useId, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { EffectCoverflow, Pagination, Keyboard } from "swiper/modules";
-import { Link } from "react-router-dom";
+import { EffectCoverflow, Keyboard, Navigation, Pagination } from "swiper/modules";
 
 import "swiper/css";
 import "swiper/css/effect-coverflow";
+import "swiper/css/navigation";
 import "swiper/css/pagination";
-import type { Brand } from "../types";
 
-type Item = Brand;
+type CoverflowCarouselProps<T> = {
+  items: T[];
+  getKey: (item: T) => string;
+  renderItem: (item: T) => ReactNode;
+};
 
-export function CoverflowCarousel({ items }: { items: Item[] }) {
+export function CoverflowCarousel<T>({
+  items,
+  getKey,
+  renderItem,
+}: CoverflowCarouselProps<T>) {
+  const rawId = useId();
+  const safeId = rawId.replace(/:/g, "");
+  const prevClass = `coverflow-prev-${safeId}`;
+  const nextClass = `coverflow-next-${safeId}`;
+  const paginationClass = `coverflow-pagination-${safeId}`;
+
   return (
-    <div className="w-full max-w-full overflow-x-clip">
-      <Swiper
-        modules={[EffectCoverflow, Pagination, Keyboard]}
-        effect="coverflow"
-        grabCursor
-        centeredSlides
-        slidesPerView="auto"
-        keyboard={{ enabled: true }}
-        pagination={{
-          el: ".coverflow-pagination", // render the dots in our own element
-          clickable: true,
-        }}
-        coverflowEffect={{
-          rotate: 40,
-          stretch: 0,
-          depth: 200,
-          modifier: 1,
-          slideShadows: true,
-        }}
-        className=" py-8"
-      >
-        {items.map((item) => (
-          <SwiperSlide key={item._id} className="w-44! sm:w-56!">
-            <Link
-              to={`/brands/${encodeURIComponent(item._id)}/${encodeURIComponent(item.name)}/stats`}
-              aria-label={`View ${item.name} stats`}
-              draggable={false}
-              className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
+    <div className="relative w-full max-w-full overflow-x-clip py-2">
+      <div className="relative">
+        <Swiper
+          modules={[EffectCoverflow, Pagination, Navigation, Keyboard]}
+          effect="coverflow"
+          grabCursor
+          centeredSlides
+          slidesPerView="auto"
+          initialSlide={Math.floor(items.length / 2)}
+          speed={450}
+          keyboard={{ enabled: true }}
+          navigation={{
+            prevEl: `.${prevClass}`,
+            nextEl: `.${nextClass}`,
+          }}
+          pagination={{
+            el: `.${paginationClass}`,
+            clickable: true,
+          }}
+          coverflowEffect={{
+            rotate: 34,
+            stretch: -18,
+            depth: 220,
+            modifier: 1.15,
+            slideShadows: true,
+          }}
+          className="tal2a-coverflow-swiper py-10!"
+        >
+          {items.map((item) => (
+            <SwiperSlide
+              key={getKey(item)}
+              className="w-60! sm:w-72! select-none rounded-2xl"
             >
-              <div className="group relative flex min-h-64 flex-col items-center justify-center gap-6 rounded-[1rem] border border-emerald-900/10 bg-[#064E36] p-6 text-white ">
-                {/* Decorative background */}
-                <div className="absolute -right-12 -top-12 h-40 w-40 rounded-full" />
+              {renderItem(item)}
+            </SwiperSlide>
+          ))}
+        </Swiper>
 
-                {/* Brand Name */}
-                <h3 className="relative text-center text-2xl font-bold tracking-wide">
-                  {item.name}
-                </h3>
+        {/* Left / Right horizontal navigation buttons */}
+        {items.length > 1 && (
+          <>
+            <button
+              type="button"
+              aria-label="Previous brand"
+              className={`${prevClass} absolute left-2 top-1/2 z-20 flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-gray-200 bg-white/95 text-gray-700 shadow-md backdrop-blur transition-all hover:bg-[#064E36] hover:text-white disabled:pointer-events-none disabled:opacity-35 sm:left-4`}
+            >
+              <ChevronLeft className="size-5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              aria-label="Next brand"
+              className={`${nextClass} absolute right-2 top-1/2 z-20 flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-gray-200 bg-white/95 text-gray-700 shadow-md backdrop-blur transition-all hover:bg-[#064E36] hover:text-white disabled:pointer-events-none disabled:opacity-35 sm:right-4`}
+            >
+              <ChevronRight className="size-5" aria-hidden="true" />
+            </button>
+          </>
+        )}
 
-                {/* Brand Details */}
-                <div className="relative flex flex-wrap items-center justify-center gap-2 text-[10px]">
-                  <span className="rounded-full bg-white/15 px-2  font-medium text-emerald-50 ring-1 ring-white/10">
-                    {item.owner_email}
-                  </span>
+        {/* 3D soft ground shadow beneath the fanned cards */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none mx-auto -mt-4 h-6 w-3/4 max-w-2xl rounded-full bg-black/15 blur-xl"
+        />
+      </div>
 
-                  <span className="rounded-full bg-emerald-300/20 px-2  font-medium text-emerald-100 ring-1 ring-emerald-200/20">
-                    {item.store_location}
-                  </span>
-                </div>
-              </div>
-            </Link>
-          </SwiperSlide>
-        ))}
-      </Swiper>
+      {/* Pagination dots */}
+      <div
+        className={`${paginationClass} tal2a-coverflow-pagination mt-6 flex items-center justify-center gap-1.5`}
+      />
     </div>
   );
 }

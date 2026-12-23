@@ -7,31 +7,34 @@ import { CustomButton } from "@/components/ui/shared/CustomBtn";
 export function BanUserButton({
   user,
   mode = "ban",
+  label,
 }: {
   user: { id: string; name: string };
   mode?: "ban" | "unban";
+  label?: string;
 }) {
   const [open, setOpen] = useState(false);
 
-  const { id: userId } = useParams();
+  const { id: routeUserId } = useParams();
+  const targetUserId = user.id || routeUserId;
   const isBan = mode === "ban";
 
   return (
     <>
       <CustomButton
-        title={isBan ? "Ban" : "Remove Ban"}
+        title={label ?? (isBan ? "Ban" : "Remove Ban")}
         icon={isBan ? Ban : ShieldCheck}
         color={isBan ? "red" : "green"}
         className="h-9"
         onClick={() => setOpen(true)}
       />
 
-      {userId && (
+      {targetUserId && (
         <BanUserModal
           open={open}
           onClose={() => setOpen(false)}
           mode={mode}
-          user={{ ...user, id: userId }}
+          user={{ ...user, id: targetUserId }}
         />
       )}
     </>

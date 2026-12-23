@@ -100,6 +100,7 @@ export const UsersPage = () => {
         >
           <option value="">All roles</option>
           <option value="user">User</option>
+          <option value="driver">Driver</option>
           <option value="store_owner">Store owner</option>
           <option value="admin">Admin</option>
         </select>
