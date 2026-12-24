@@ -70,14 +70,14 @@ export function CoverflowCarousel<T>({
             <button
               type="button"
               aria-label="Previous brand"
-              className={`${prevClass} absolute left-2 top-1/2 z-20 flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-gray-200 bg-white/95 text-gray-700 shadow-md backdrop-blur transition-all hover:bg-[#064E36] hover:text-white disabled:pointer-events-none disabled:opacity-35 sm:left-4`}
+              className={`${prevClass} absolute left-1 top-1/2 z-20 flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-gray-200 bg-white/95 text-gray-700 shadow-md backdrop-blur transition-all hover:bg-[#064E36] hover:text-white disabled:pointer-events-none disabled:opacity-35 sm:left-4 sm:size-10`}
             >
               <ChevronLeft className="size-5" aria-hidden="true" />
             </button>
             <button
               type="button"
               aria-label="Next brand"
-              className={`${nextClass} absolute right-2 top-1/2 z-20 flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-gray-200 bg-white/95 text-gray-700 shadow-md backdrop-blur transition-all hover:bg-[#064E36] hover:text-white disabled:pointer-events-none disabled:opacity-35 sm:right-4`}
+              className={`${nextClass} absolute right-1 top-1/2 z-20 flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-gray-200 bg-white/95 text-gray-700 shadow-md backdrop-blur transition-all hover:bg-[#064E36] hover:text-white disabled:pointer-events-none disabled:opacity-35 sm:right-4 sm:size-10`}
             >
               <ChevronRight className="size-5" aria-hidden="true" />
             </button>

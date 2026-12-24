@@ -20,7 +20,7 @@ export const BrandsPage = () => {
 
   return (
     <>
-      <section className="flex justify-between items-center">
+      <section className="flex flex-wrap items-center justify-between gap-4">
         <PageHeader
           title="Brands"
           description="Stores selling on Tal2a. Approve new stores, set commission, watch quality and pay them."

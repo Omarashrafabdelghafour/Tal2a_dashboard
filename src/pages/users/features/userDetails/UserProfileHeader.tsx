@@ -18,7 +18,7 @@ export function UserProfileHeader({ user }: { user: User }) {
   ].filter(Boolean);
 
   return (
-    <header className="flex items-center gap-5 rounded-2xl border border-gray-200 bg-white p-6">
+    <header className="flex flex-wrap items-center gap-4 rounded-2xl border border-gray-200 bg-white p-4 sm:flex-nowrap sm:gap-5 sm:p-6">
       {showImage ? (
         <img
           src={user.image_url!}

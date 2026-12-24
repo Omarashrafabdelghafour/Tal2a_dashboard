@@ -47,7 +47,7 @@ export const UsersPage = () => {
 
   return (
     <main>
-      <header className="flex justify-between items-center">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <PageHeader
           title="Users"
           description="Everyone who shops on Tal2a. Review flagged accounts or manage user status."
@@ -96,7 +96,7 @@ export const UsersPage = () => {
             setRole(e.target.value);
             setPage(1);
           }}
-          className="h-10 rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20"
+          className="h-10 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20 sm:w-auto"
         >
           <option value="">All roles</option>
           <option value="user">User</option>
@@ -113,7 +113,7 @@ export const UsersPage = () => {
             setBlocked(val === "" ? undefined : val === "true");
             setPage(1);
           }}
-          className="h-10 rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20"
+          className="h-10 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20 sm:w-auto"
         >
           <option value="">All statuses</option>
           <option value="false">Active</option>
@@ -121,7 +121,7 @@ export const UsersPage = () => {
         </select>
       </div>
 
-      <section className="flex gap-3.5 mt-6">
+      <section className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-3">
         {statisticsData.map((stat) => (
           <StatisticsCard
             key={stat.title}

@@ -94,7 +94,7 @@ export function TablePagination({
         )}
       </div>
 
-      <nav aria-label="Pagination" className="flex items-center gap-1.5">
+      <nav aria-label="Pagination" className="flex flex-wrap items-center gap-1.5">
         <button
           type="button"
           aria-label="Previous page"
