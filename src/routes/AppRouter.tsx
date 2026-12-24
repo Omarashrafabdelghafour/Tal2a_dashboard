@@ -4,6 +4,7 @@ import { LoginPage } from "../pages/auth/login/LoginPage";
 import { DashboardPage } from "../pages/dashboard/DashboardPage";
 import { DriversPage } from "@/pages/drivers/DriversPage";
 import { ProductsPage } from "@/pages/products/ProductsPage";
+import ProductsDetailsPage from "@/pages/products/ProductsDetailsPage";
 import { UsersPage } from "@/pages/users/UsersPage";
 import { BrandsPage } from "@/pages/brands/BrandsPage";
 import { OrdersPage } from "@/pages/orders/OrdersPage";
@@ -14,7 +15,7 @@ import { BrandStatsPage } from "@/pages/brands/BrandStatsPage";
 
 export const AppRouter = () => {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Routes>
         {/* public routes */}
         <Route path={ROUTES.LOGIN} element={<LoginPage />} />
@@ -40,6 +41,10 @@ export const AppRouter = () => {
 
             {/* Products Routes */}
             <Route path={ROUTES.PRODUCTS} element={<ProductsPage />} />
+            <Route
+              path={ROUTES.PRODUCTS + "/:id"}
+              element={<ProductsDetailsPage />}
+            />
             {/* Products Routes */}
 
             <Route path={ROUTES.ORDERS} element={<OrdersPage />} />

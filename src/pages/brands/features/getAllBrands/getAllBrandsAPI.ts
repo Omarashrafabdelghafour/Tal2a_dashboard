@@ -2,7 +2,7 @@ import axiosInstance from "@/lib/axios";
 import type { Brand } from "../types";
 
 export type BrandsQuery = {
-  search?: string | undefined;
+  search?: string;
 };
 
 export type BrandsList = {
@@ -13,16 +13,29 @@ export type BrandsList = {
 type BrandsResponse = {
   statusCode: number;
   message: string;
-  body: Brand[];
+  body: Brand | Brand[] | { brands?: Brand[] } | null;
 };
 
-// Full list, no paging. Used by the carousel.
-export const getAllBrandsAPI = async (query:BrandsQuery,signal?: AbortSignal): Promise<Brand[]> => {
-  const { data } = await axiosInstance.get<BrandsResponse>("https://tal2a-staging.onrender.com/brand", {
-      params: {
-        search: query.search || undefined,
-      },
-      signal, // lets react-query cancel stale requests
-    },);
-  return data.body;
+// Uses /admin-dashboard/brands/search when a search query is provided, otherwise /brand
+export const getAllBrandsAPI = async (
+  query: BrandsQuery = {},
+  signal?: AbortSignal,
+): Promise<Brand[]> => {
+  const trimmedSearch = query.search?.trim();
+  const endpoint = trimmedSearch ? "/admin-dashboard/brands/search" : "/brand";
+
+  const { data } = await axiosInstance.get<BrandsResponse>(endpoint, {
+    params: trimmedSearch ? { search: trimmedSearch } : undefined,
+    signal,
+  });
+
+  if (!data.body) return [];
+  if (Array.isArray(data.body)) return data.body;
+  if ("brands" in data.body && Array.isArray(data.body.brands)) {
+    return data.body.brands;
+  }
+  if ("_id" in data.body) {
+    return [data.body];
+  }
+  return [];
 };

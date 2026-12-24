@@ -1,5 +1,3 @@
-import { useState } from "react";
-
 import { TablePagination } from "@/components/ui/shared/table/TablePagination";
 import type { Product } from "./getAllProductsAPI";
 import { useGetAllProducts } from "./useGetAllProducts";
@@ -8,11 +6,21 @@ import { ProductsTable } from "./ProductsTable";
 const limit = 10;
 const EMPTY_PRODUCTS: Product[] = [];
 
-export function ProductsTableSection() {
-  const [page, setPage] = useState(1);
+type ProductsTableSectionProps = {
+  brand?: string;
+  page: number;
+  onPageChange: (page: number) => void;
+};
+
+export function ProductsTableSection({
+  brand,
+  page,
+  onPageChange,
+}: ProductsTableSectionProps) {
   const { data, isPending, isError, isFetching, refetch } = useGetAllProducts({
     page,
-    limit: limit,
+    limit,
+    brand: brand || undefined,
   });
 
   return (
@@ -24,6 +32,7 @@ export function ProductsTableSection() {
         isLoading={isPending}
         isRefreshing={isFetching && !isPending}
         isError={isError}
+        hasActiveFilter={Boolean(brand)}
         onRetry={() => refetch()}
       />
 
@@ -32,7 +41,7 @@ export function ProductsTableSection() {
         page={page}
         limit={limit}
         total={data?.total ?? 0}
-        onPageChange={setPage}
+        onPageChange={onPageChange}
       />
     </section>
   );

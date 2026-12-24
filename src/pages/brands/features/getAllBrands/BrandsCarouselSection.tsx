@@ -3,11 +3,11 @@ import { BrandCard } from "./BrandCard";
 import { CoverflowCarousel } from "./CoverflowCarousel";
 import { useGetAllBrands } from "./useGetAllBrands";
 
-type BrandsCarouselSectionprops = {
+type BrandsCarouselSectionProps = {
   search: string;
 };
 
-export function BrandsCarouselSection({ search }: BrandsCarouselSectionprops) {
+export function BrandsCarouselSection({ search }: BrandsCarouselSectionProps) {
   const {
     data: brands,
     isPending,
@@ -32,7 +32,7 @@ export function BrandsCarouselSection({ search }: BrandsCarouselSectionprops) {
     return (
       <div
         role="alert"
-        className="rounded-2xl border border-gray-200 bg-white p-6 text-center"
+        className="mt-6 rounded-2xl border border-gray-200 bg-white p-6 text-center"
       >
         <p className="text-sm text-gray-900">Couldn&apos;t load brands.</p>
         <button
@@ -48,12 +48,15 @@ export function BrandsCarouselSection({ search }: BrandsCarouselSectionprops) {
 
   if (brands.length === 0) {
     return (
-      <p className="py-12 text-center text-sm text-gray-500">No brands yet.</p>
+      <p className="py-12 text-center text-sm text-gray-500">
+        {search ? "No brands match your search." : "No brands yet."}
+      </p>
     );
   }
 
   return (
     <CoverflowCarousel
+      key={search}
       items={brands}
       getKey={(brand) => brand._id}
       renderItem={(brand) => (

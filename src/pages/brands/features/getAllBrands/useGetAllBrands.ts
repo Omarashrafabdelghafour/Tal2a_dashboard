@@ -3,9 +3,9 @@ import { getAllBrandsAPI } from "./getAllBrandsAPI";
 import type { BrandsQuery } from "../types";
 import { brandsKeys } from "./brandsKeys";
 
-export const useGetAllBrands = (query:BrandsQuery) =>
+export const useGetAllBrands = (query: BrandsQuery = {}) =>
   useQuery({
-    queryKey: brandsKeys.full(),
-    queryFn: ({ signal }) => getAllBrandsAPI(query,signal),
+    queryKey: brandsKeys.full(query.search),
+    queryFn: ({ signal }) => getAllBrandsAPI(query, signal),
     staleTime: 30_000,
   });

@@ -15,33 +15,50 @@ export type Product = {
   store_location: string;
 };
 
-export type ProductsQuery = { page: number; limit: number };
+export type ProductsQuery = {
+  page: number;
+  limit: number;
+  brand?: string;
+};
 
 export type ProductsList = { products: Product[]; total: number };
 
 type ProductsResponse = {
   statusCode: number;
   message: string;
-  body: { products: Product[]; totalPages: number | null; total: number };
+  body:
+    | { products: Product[]; totalPages: number | null; total: number }
+    | Product[];
 };
 
 export const getAllProductsAPI = async (
-  { page, limit }: ProductsQuery,
-  signal?: AbortSignal
+  { page, limit, brand }: ProductsQuery,
+  signal?: AbortSignal,
 ): Promise<ProductsList> => {
-  const { data } = await axiosInstance.get<ProductsResponse>("/product", {
+  const trimmedBrand = brand?.trim();
+  const endpoint = trimmedBrand
+    ? `/product/brand/${encodeURIComponent(trimmedBrand)}`
+    : "/product";
+
+  const { data } = await axiosInstance.get<ProductsResponse>(endpoint, {
     params: {
-        page: page,
-        limit: limit,
-      },
+      page,
+      limit,
+    },
     signal,
   });
 
-  const { products, total } = data.body;
+  const body = data.body;
+  const products = Array.isArray(body) ? body : (body?.products ?? []);
+  const total = Array.isArray(body)
+    ? body.length
+    : (body?.total ?? products.length);
 
   // More rows than the limit means the server ignored pagination, so slice here
   const pageItems =
-    products.length > limit ? products.slice((page - 1) * limit, page * limit) : products;
+    products.length > limit
+      ? products.slice((page - 1) * limit, page * limit)
+      : products;
 
-  return { products: pageItems, total: total ?? products.length };
+  return { products: pageItems, total };
 };

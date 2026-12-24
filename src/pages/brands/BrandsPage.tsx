@@ -27,7 +27,7 @@ export const BrandsPage = () => {
         />
         <AddBrandButton />
       </section>
-      <section className="mt-10">
+      <section className="mt-6 space-y-4">
         <form
           role="search"
           onSubmit={handleSearchSubmit}
@@ -41,8 +41,8 @@ export const BrandsPage = () => {
             type="search"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search by brand name, email or phone number"
-            aria-label="Search users"
+            placeholder="Search by brand name, email or location..."
+            aria-label="Search brands"
             className="h-10 w-full rounded-lg border border-gray-200 bg-white pl-10 pr-24 text-sm text-gray-900 placeholder:text-gray-400 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20 [&::-webkit-search-cancel-button]:hidden"
           />
           <div className="absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center gap-1.5">

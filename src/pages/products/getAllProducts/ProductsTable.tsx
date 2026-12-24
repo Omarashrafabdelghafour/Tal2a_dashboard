@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router-dom";
+import { ROUTES } from "@/routes/routePaths";
 import type { Product } from "./getAllProductsAPI";
 import { columns } from "./Columns";
 
@@ -7,6 +9,7 @@ type Props = {
   isLoading: boolean;
   isRefreshing: boolean;
   isError: boolean;
+  hasActiveFilter?: boolean;
   onRetry: () => void;
 };
 
@@ -16,12 +19,17 @@ export function ProductsTable({
   isLoading,
   isRefreshing,
   isError,
+  hasActiveFilter = false,
   onRetry,
 }: Props) {
+  const navigate = useNavigate();
+
   const message =
     isError && products.length === 0
       ? "Couldn't load products."
-      : "No products yet.";
+      : hasActiveFilter
+        ? "No products found for this brand."
+        : "No products yet.";
 
   return (
     // Only this box scrolls sideways, not the page
@@ -79,7 +87,19 @@ export function ProductsTable({
             products.map((product) => (
               <tr
                 key={product._id}
-                className="border-t border-gray-100 hover:bg-gray-50/60"
+                tabIndex={0}
+                onClick={() =>
+                  navigate(`${ROUTES.PRODUCTS}/${encodeURIComponent(product._id)}`)
+                }
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    navigate(
+                      `${ROUTES.PRODUCTS}/${encodeURIComponent(product._id)}`,
+                    );
+                  }
+                }}
+                className="cursor-pointer border-t border-gray-100 transition-colors hover:bg-gray-50/80 focus-visible:bg-gray-50 focus-visible:outline-none"
               >
                 {columns.map((col) => (
                   <td key={col.id} className="px-4 py-3 align-middle">
