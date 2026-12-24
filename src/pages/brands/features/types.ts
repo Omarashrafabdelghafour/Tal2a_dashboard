@@ -13,3 +13,7 @@ export type Brand = {
   coordinates: Coordinates;
 };
 
+export type BrandsQuery={
+  search?: string;
+}
+

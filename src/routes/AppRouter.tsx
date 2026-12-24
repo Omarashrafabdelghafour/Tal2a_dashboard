@@ -1,40 +1,52 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom"
-import { ROUTES } from "./routePaths"
-import { LoginPage } from "../pages/auth/login/LoginPage"
-import { DashboardPage } from "../pages/dashboard/DashboardPage"
-import { DriversPage } from "@/pages/drivers/DriversPage"
-import { ProductsPage } from "@/pages/products/ProductsPage"
-import { UsersPage } from "@/pages/users/UsersPage"
-import { BrandsPage } from "@/pages/brands/BrandsPage"
-import { OrdersPage } from "@/pages/orders/OrdersPage"
-import DashboardLayout from "@/layouts/DashboardLayout"
-import { ProtectedRoute } from "./ProtectedRoute"
-import { UserDetailsPage } from "@/pages/users/UserDetailsPage"
-import {BrandStatsPage} from "@/pages/brands/BrandStatsPage"
-
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { ROUTES } from "./routePaths";
+import { LoginPage } from "../pages/auth/login/LoginPage";
+import { DashboardPage } from "../pages/dashboard/DashboardPage";
+import { DriversPage } from "@/pages/drivers/DriversPage";
+import { ProductsPage } from "@/pages/products/ProductsPage";
+import { UsersPage } from "@/pages/users/UsersPage";
+import { BrandsPage } from "@/pages/brands/BrandsPage";
+import { OrdersPage } from "@/pages/orders/OrdersPage";
+import DashboardLayout from "@/layouts/DashboardLayout";
+import { ProtectedRoute } from "./ProtectedRoute";
+import { UserDetailsPage } from "@/pages/users/UserDetailsPage";
+import { BrandStatsPage } from "@/pages/brands/BrandStatsPage";
 
 export const AppRouter = () => {
-    return (
-        <BrowserRouter basename={import.meta.env.BASE_URL}>
-            <Routes>
-                {/* public routes */}
-                <Route path={ROUTES.LOGIN} element={<LoginPage />}     />
+  return (
+    <BrowserRouter>
+      <Routes>
+        {/* public routes */}
+        <Route path={ROUTES.LOGIN} element={<LoginPage />} />
 
-                {/* protected routes */}
-                <Route element={<ProtectedRoute />}> 
-                <Route element={<DashboardLayout />}>
-                    <Route path={ROUTES.DASHBOARD} element={<DashboardPage />} />
-                    <Route path={ROUTES.PRODUCTS} element={<ProductsPage />} />
-                    <Route path={ROUTES.USERS} element={<UsersPage />} />
-                    <Route path={ROUTES.USERS+"/:id"} element={<UserDetailsPage />} />
-                    <Route path={ROUTES.BRANDS} element={<BrandsPage />} />
-                    <Route path={ROUTES.BRANDS+"/:brandId/:brandName/stats"} element={<BrandStatsPage />} />
-                    <Route path={ROUTES.ORDERS} element={<OrdersPage />} />
-                    <Route path={ROUTES.DRIVERS} element={<DriversPage />} />
-                </Route>
-                </Route>     
-            </Routes>
+        {/* protected routes */}
+        <Route element={<ProtectedRoute />}>
+          <Route element={<DashboardLayout />}>
 
-        </BrowserRouter>
-    );
-}
+            <Route path={ROUTES.DASHBOARD} element={<DashboardPage />} />
+
+            {/* Users Routes */}
+            <Route path={ROUTES.USERS} element={<UsersPage />} />
+            <Route path={ROUTES.USERS + "/:id"} element={<UserDetailsPage />} />
+            {/* Users Routes */}
+
+            {/* Brands Routes */}
+            <Route path={ROUTES.BRANDS} element={<BrandsPage />} />
+            <Route
+              path={ROUTES.BRANDS + "/:brandId/:brandName/stats"}
+              element={<BrandStatsPage />}
+            />
+            {/* Brands Routes */}
+
+            {/* Products Routes */}
+            <Route path={ROUTES.PRODUCTS} element={<ProductsPage />} />
+            {/* Products Routes */}
+
+            <Route path={ROUTES.ORDERS} element={<OrdersPage />} />
+            <Route path={ROUTES.DRIVERS} element={<DriversPage />} />
+          </Route>
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  );
+};

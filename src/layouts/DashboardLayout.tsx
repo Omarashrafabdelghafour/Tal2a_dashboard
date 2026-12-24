@@ -8,7 +8,7 @@ const DashboardLayout = () => {
     <div className=" min-h-screen">
       <div className="flex min-h-screen">
       <DashboardSidebar />
-        <main className="flex-1 ">
+        <main className="min-w-0 flex-1 ">
           <DashboardNavbar />
           <div className="p-8">
           <Outlet />

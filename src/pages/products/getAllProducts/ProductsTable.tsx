@@ -1,0 +1,96 @@
+import type { Product } from "./getAllProductsAPI";
+import { columns } from "./Columns";
+
+type Props = {
+  products: Product[];
+  limit: number;
+  isLoading: boolean;
+  isRefreshing: boolean;
+  isError: boolean;
+  onRetry: () => void;
+};
+
+export function ProductsTable({
+  products,
+  limit,
+  isLoading,
+  isRefreshing,
+  isError,
+  onRetry,
+}: Props) {
+  const message =
+    isError && products.length === 0
+      ? "Couldn't load products."
+      : "No products yet.";
+
+  return (
+    // Only this box scrolls sideways, not the page
+    <div className="w-full overflow-x-auto">
+      <table
+        aria-busy={isLoading || isRefreshing}
+        className="w-full min-w-max border-collapse text-sm"
+      >
+        <thead className="bg-gray-50">
+          <tr>
+            {columns.map((col) => (
+              <th
+                key={col.id}
+                scope="col"
+                className="whitespace-nowrap px-4 py-3 text-left text-xs font-medium text-gray-500"
+              >
+                {col.header}
+              </th>
+            ))}
+          </tr>
+        </thead>
+
+        <tbody
+          className={`transition-opacity ${isRefreshing ? "opacity-60" : ""}`}
+        >
+          {isLoading ? (
+            Array.from({ length: limit }, (_, i) => (
+              <tr key={i} className="border-t border-gray-100">
+                {columns.map((col) => (
+                  <td key={col.id} className="px-4 py-4">
+                    <div className="h-4 w-20 animate-pulse rounded bg-gray-100" />
+                  </td>
+                ))}
+              </tr>
+            ))
+          ) : products.length === 0 ? (
+            <tr>
+              <td
+                colSpan={columns.length}
+                className="px-4 py-16 text-center text-gray-500"
+              >
+                <p>{message}</p>
+                {isError && (
+                  <button
+                    type="button"
+                    onClick={onRetry}
+                    className="mt-3 rounded-lg border border-gray-200 px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50"
+                  >
+                    Try again
+                  </button>
+                )}
+              </td>
+            </tr>
+          ) : (
+            products.map((product) => (
+              <tr
+                key={product._id}
+                className="border-t border-gray-100 hover:bg-gray-50/60"
+              >
+                {columns.map((col) => (
+                  <td key={col.id} className="px-4 py-3 align-middle">
+                    {col.cell(product)}
+                  </td>
+                ))}
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+}

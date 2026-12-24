@@ -2,8 +2,7 @@ import axiosInstance from "@/lib/axios";
 import type { Brand } from "../types";
 
 export type BrandsQuery = {
-  page: number;
-  pageSize: number;
+  search?: string | undefined;
 };
 
 export type BrandsList = {
@@ -18,7 +17,12 @@ type BrandsResponse = {
 };
 
 // Full list, no paging. Used by the carousel.
-export const getAllBrandsAPI = async (signal?: AbortSignal): Promise<Brand[]> => {
-  const { data } = await axiosInstance.get<BrandsResponse>("/brand", { signal });
+export const getAllBrandsAPI = async (query:BrandsQuery,signal?: AbortSignal): Promise<Brand[]> => {
+  const { data } = await axiosInstance.get<BrandsResponse>("https://tal2a-staging.onrender.com/brand", {
+      params: {
+        search: query.search || undefined,
+      },
+      signal, // lets react-query cancel stale requests
+    },);
   return data.body;
 };
