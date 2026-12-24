@@ -1,10 +1,24 @@
-
+import { useEffect } from "react";
 import axios from "axios";
+import { useAlertStore } from "@/lib/alertStore";
 import { useUser } from "./useUser";
 import { UserProfileHeader } from "./UserProfileHeader";
 
 export function UserProfileHeaderContainer({ userId }: { userId: string }) {
   const { data: user, isPending, isError, error, refetch } = useUser(userId);
+  const notFound = axios.isAxiosError(error) && error.response?.status === 404;
+
+  useEffect(() => {
+    if (!isPending && isError) {
+      useAlertStore.getState().showAlert({
+        message: notFound
+          ? "This user doesn't exist."
+          : "Couldn't load this user.",
+        actionLabel: notFound ? undefined : "Try again",
+        onAction: notFound ? undefined : () => void refetch(),
+      });
+    }
+  }, [isPending, isError, notFound, refetch]);
 
   if (isPending) {
     return (
@@ -19,15 +33,13 @@ export function UserProfileHeaderContainer({ userId }: { userId: string }) {
   }
 
   if (isError) {
-    const notFound = axios.isAxiosError(error) && error.response?.status === 404;
     return (
-      <div role="alert" className="rounded-2xl border border-gray-200 bg-white p-6 text-center">
-        <p className="text-sm text-gray-900">{notFound ? "This user doesn't exist." : "Couldn't load this user."}</p>
+      <div className="rounded-2xl border border-gray-200 bg-white p-6 text-center">
         {!notFound && (
           <button
             type="button"
-            onClick={() => refetch()}
-            className="mt-3 rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            onClick={() => void refetch()}
+            className="cursor-pointer rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
           >
             Try again
           </button>

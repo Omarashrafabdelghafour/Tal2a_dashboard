@@ -12,6 +12,7 @@ import DashboardLayout from "@/layouts/DashboardLayout";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { UserDetailsPage } from "@/pages/users/UserDetailsPage";
 import { BrandStatsPage } from "@/pages/brands/BrandStatsPage";
+import { AIAssistantPage } from "@/pages/ai-assistant/AIAssistantPage";
 
 export const AppRouter = () => {
   return (
@@ -49,6 +50,7 @@ export const AppRouter = () => {
 
             <Route path={ROUTES.ORDERS} element={<OrdersPage />} />
             <Route path={ROUTES.DRIVERS} element={<DriversPage />} />
+            <Route path={ROUTES.AI_ASSISTANT} element={<AIAssistantPage />} />
           </Route>
         </Route>
       </Routes>

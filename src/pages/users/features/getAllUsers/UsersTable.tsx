@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { useAlertStore } from "@/lib/alertStore";
 import type { User } from "../types";
 import { columns } from "./Columns";
 
@@ -21,6 +23,16 @@ export function UsersTable({
   onRetry,
 }: Props) {
   const colCount = columns.length;
+
+  useEffect(() => {
+    if (!isLoading && isError && users.length === 0) {
+      useAlertStore.getState().showAlert({
+        message: "Couldn't load users.",
+        actionLabel: "Try again",
+        onAction: onRetry,
+      });
+    }
+  }, [isLoading, isError, users.length, onRetry]);
 
   return (
     <div className="overflow-x-auto">
@@ -49,11 +61,10 @@ export function UsersTable({
           ) : isError && users.length === 0 ? (
             <tr>
               <td colSpan={colCount} className="px-4 py-16 text-center">
-                <p className="text-sm text-gray-900">Couldn't load users.</p>
                 <button
                   type="button"
                   onClick={onRetry}
-                  className="mt-3 rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                  className="cursor-pointer rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
                 >
                   Try again
                 </button>

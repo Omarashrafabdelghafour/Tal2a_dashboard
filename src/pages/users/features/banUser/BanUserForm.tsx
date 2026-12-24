@@ -15,7 +15,6 @@ type Props = {
   onSubmit: (values: BanUserFormValues) => void;
   onCancel: () => void;
   isPending: boolean;
-  serverError: string | null;
   confirmWord?: string;
   submitTitle?: string;
   submitColor?: CustomButtonColor;
@@ -25,7 +24,6 @@ export function BanUserForm({
   onSubmit,
   onCancel,
   isPending,
-  serverError,
   confirmWord = BAN_CONFIRM_WORD,
   submitTitle = "Ban user",
   submitColor = "red",
@@ -61,15 +59,6 @@ export function BanUserForm({
       onSubmit={handleSubmit(onSubmit)}
       className="flex flex-col gap-5"
     >
-      {serverError && (
-        <div
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
-        >
-          {serverError}
-        </div>
-      )}
-
       <FormField
         label={
           <>

@@ -5,6 +5,7 @@ import {
   Building,
   Box,
   Handbag,
+  Sparkles,
 } from "lucide-react";
 
 export const navigationLinks = [
@@ -25,5 +26,9 @@ export const navigationLinks = [
       { title: "Products", url: "/products", icon: Box },
       { title: "Orders", url: "/orders", icon: Handbag },
     ],
+  },
+  {
+    title: "Assistant",
+    items: [{ title: "AI Assistant", url: "/ai-assistant", icon: Sparkles }],
   },
 ];

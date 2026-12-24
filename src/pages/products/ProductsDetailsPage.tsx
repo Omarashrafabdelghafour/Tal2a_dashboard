@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   ChevronLeft,
@@ -12,6 +12,7 @@ import {
 import axios from "axios";
 import { Link, useParams } from "react-router-dom";
 
+import { useAlertStore } from "@/lib/alertStore";
 import { ROUTES } from "@/routes/routePaths";
 import type { Product } from "./getAllProducts/getAllProductsAPI";
 import { useGetAllProducts } from "./getAllProducts/useGetAllProducts";
@@ -382,6 +383,19 @@ function ProductDetailsView({ product }: { product: Product }) {
 const ProductsDetailsPage = () => {
   const { id } = useParams<{ id: string }>();
   const { data: product, isPending, isError, error, refetch } = useProduct(id);
+  const notFound = axios.isAxiosError(error) && error.response?.status === 404;
+
+  useEffect(() => {
+    if (!isPending && (isError || !product)) {
+      useAlertStore.getState().showAlert({
+        message: notFound
+          ? "This product doesn't exist."
+          : "Couldn't load product details.",
+        actionLabel: notFound ? undefined : "Try again",
+        onAction: notFound ? undefined : () => void refetch(),
+      });
+    }
+  }, [isPending, isError, product, notFound, refetch]);
 
   if (isPending) {
     return (
@@ -403,18 +417,9 @@ const ProductsDetailsPage = () => {
   }
 
   if (isError || !product) {
-    const notFound = axios.isAxiosError(error) && error.response?.status === 404;
     return (
-      <div
-        role="alert"
-        className="rounded-2xl border border-gray-200 bg-white p-8 text-center"
-      >
-        <p className="text-sm text-gray-900">
-          {notFound
-            ? "This product doesn't exist."
-            : "Couldn't load product details."}
-        </p>
-        <div className="mt-4 flex justify-center gap-3">
+      <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center">
+        <div className="flex justify-center gap-3">
           <Link
             to={ROUTES.PRODUCTS}
             className="rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
@@ -424,7 +429,7 @@ const ProductsDetailsPage = () => {
           {!notFound && (
             <button
               type="button"
-              onClick={() => refetch()}
+              onClick={() => void refetch()}
               className="cursor-pointer rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
             >
               Try again

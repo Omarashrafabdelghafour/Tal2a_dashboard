@@ -1,10 +1,22 @@
+import { useEffect } from "react";
 import { Package, UserCheck, Users, UserX } from "lucide-react";
 
 import { PageHeader } from "@/components/ui/shared/PageHeader";
+import { useAlertStore } from "@/lib/alertStore";
 import { useTotalCounts } from "./features/useTotalCounts";
 
 export const DashboardPage = () => {
   const { data, isPending, isError, refetch } = useTotalCounts();
+
+  useEffect(() => {
+    if (!isPending && (isError || !data)) {
+      useAlertStore.getState().showAlert({
+        message: "Couldn't load dashboard statistics.",
+        actionLabel: "Try again",
+        onAction: () => void refetch(),
+      });
+    }
+  }, [isPending, isError, data, refetch]);
 
   return (
     <main>
@@ -30,17 +42,11 @@ export const DashboardPage = () => {
           <div className="h-64 animate-pulse rounded-xl border border-gray-200 bg-gray-100/80 lg:h-auto" />
         </section>
       ) : isError || !data ? (
-        <section
-          role="alert"
-          className="mt-6 rounded-xl border border-gray-200 bg-white p-8 text-center"
-        >
-          <p className="text-sm text-gray-900">
-            Couldn&apos;t load dashboard statistics.
-          </p>
+        <section className="mt-6 rounded-xl border border-gray-200 bg-white p-8 text-center">
           <button
             type="button"
-            onClick={() => refetch()}
-            className="mt-3 cursor-pointer rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            onClick={() => void refetch()}
+            className="cursor-pointer rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
           >
             Try again
           </button>

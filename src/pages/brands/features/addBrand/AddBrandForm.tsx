@@ -1,10 +1,11 @@
-import { useState, type ChangeEvent } from "react";
+import { type ChangeEvent } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import axios from "axios";
 import { useForm } from "react-hook-form";
 
 import { CustomButton } from "@/components/ui/shared/CustomBtn";
 import { FormField } from "@/components/ui/shared/FormField";
+import { useAlertStore } from "@/lib/alertStore";
 import { inputClass } from "@/lib/utils";
 import {
   extractCoordinates,
@@ -26,7 +27,6 @@ function getAddBrandErrorMessage(error: unknown): string {
 
 export function AddBrandForm({ onSuccess }: Props) {
   const { mutate, isPending } = useAddBrand();
-  const [serverError, setServerError] = useState<string | null>(null);
 
   const {
     register,
@@ -91,14 +91,16 @@ export function AddBrandForm({ onSuccess }: Props) {
   };
 
   const onSubmit = (values: AddBrandFormValues) => {
-    setServerError(null);
+    useAlertStore.getState().clearAlert();
     const { brand_url_location: _unusedUrl, ...payload } = values;
     void _unusedUrl;
 
     mutate(payload, {
       onSuccess,
       onError: (error) => {
-        setServerError(getAddBrandErrorMessage(error));
+        useAlertStore
+          .getState()
+          .showAlert({ message: getAddBrandErrorMessage(error) });
       },
     });
   };
@@ -121,15 +123,6 @@ export function AddBrandForm({ onSuccess }: Props) {
       onSubmit={handleSubmit(onSubmit, onInvalid)}
       className="flex flex-col gap-5"
     >
-      {serverError && (
-        <div
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
-        >
-          {serverError}
-        </div>
-      )}
-
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField
           label="Name"

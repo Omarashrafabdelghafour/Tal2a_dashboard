@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAlertStore } from "@/lib/alertStore";
 import { ROUTES } from "@/routes/routePaths";
 import type { Product } from "./getAllProductsAPI";
 import { columns } from "./Columns";
@@ -24,12 +26,19 @@ export function ProductsTable({
 }: Props) {
   const navigate = useNavigate();
 
-  const message =
-    isError && products.length === 0
-      ? "Couldn't load products."
-      : hasActiveFilter
-        ? "No products found for this brand."
-        : "No products yet.";
+  useEffect(() => {
+    if (!isLoading && isError && products.length === 0) {
+      useAlertStore.getState().showAlert({
+        message: "Couldn't load products.",
+        actionLabel: "Try again",
+        onAction: onRetry,
+      });
+    }
+  }, [isLoading, isError, products.length, onRetry]);
+
+  const emptyMessage = hasActiveFilter
+    ? "No products found for this brand."
+    : "No products yet.";
 
   return (
     // Only this box scrolls sideways, not the page
@@ -71,12 +80,12 @@ export function ProductsTable({
                 colSpan={columns.length}
                 className="px-4 py-16 text-center text-gray-500"
               >
-                <p>{message}</p>
+                {!isError && <p>{emptyMessage}</p>}
                 {isError && (
                   <button
                     type="button"
                     onClick={onRetry}
-                    className="mt-3 rounded-lg border border-gray-200 px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50"
+                    className="cursor-pointer rounded-lg border border-gray-200 px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50"
                   >
                     Try again
                   </button>

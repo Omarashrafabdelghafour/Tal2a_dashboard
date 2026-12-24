@@ -1,5 +1,6 @@
 import { Ban, ShieldCheck } from "lucide-react";
 import { Modal } from "@/components/ui/shared/Modal";
+import { useAlertStore } from "@/lib/alertStore";
 import { BAN_CONFIRM_WORD, UNBAN_CONFIRM_WORD } from "./banUserSchema";
 import { useBanUser } from "./useBanUser";
 import { getBanUserErrorMessage } from "../utils";
@@ -18,17 +19,28 @@ export function BanUserModal({
   user,
   mode = "ban",
 }: Props) {
-  const { mutate, isPending, error, reset } = useBanUser();
+  const { mutate, isPending, reset } = useBanUser();
   const isBan = mode === "ban";
 
-  // Clear the mutation (and its error) whenever the modal closes
+  // Clear the mutation whenever the modal closes
   const close = () => {
     reset();
     onClose();
   };
 
   const handleSubmit = () => {
-    mutate({ userId: user.id, blocked: isBan }, { onSuccess: close });
+    useAlertStore.getState().clearAlert();
+    mutate(
+      { userId: user.id, blocked: isBan },
+      {
+        onSuccess: close,
+        onError: (err) => {
+          useAlertStore
+            .getState()
+            .showAlert({ message: getBanUserErrorMessage(err, isBan) });
+        },
+      },
+    );
   };
 
   return (
@@ -59,7 +71,6 @@ export function BanUserModal({
         onSubmit={handleSubmit}
         onCancel={close}
         isPending={isPending}
-        serverError={error ? getBanUserErrorMessage(error, isBan) : null}
         confirmWord={isBan ? BAN_CONFIRM_WORD : UNBAN_CONFIRM_WORD}
         submitTitle={isBan ? "Ban user" : "Remove Ban"}
         submitColor={isBan ? "red" : "green"}

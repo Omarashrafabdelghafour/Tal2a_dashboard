@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
+import { useAlertStore } from "@/lib/alertStore";
 import { BrandCard } from "./BrandCard";
 import { CoverflowCarousel } from "./CoverflowCarousel";
 import { useGetAllBrands } from "./useGetAllBrands";
@@ -15,6 +17,16 @@ export function BrandsCarouselSection({ search }: BrandsCarouselSectionProps) {
     refetch,
   } = useGetAllBrands({ search: search || undefined });
 
+  useEffect(() => {
+    if (!isPending && isError) {
+      useAlertStore.getState().showAlert({
+        message: "Couldn't load brands.",
+        actionLabel: "Try again",
+        onAction: () => void refetch(),
+      });
+    }
+  }, [isPending, isError, refetch]);
+
   if (isPending) {
     return (
       <div aria-busy="true" className="flex justify-center gap-6 py-12">
@@ -30,15 +42,11 @@ export function BrandsCarouselSection({ search }: BrandsCarouselSectionProps) {
 
   if (isError) {
     return (
-      <div
-        role="alert"
-        className="mt-6 rounded-2xl border border-gray-200 bg-white p-6 text-center"
-      >
-        <p className="text-sm text-gray-900">Couldn&apos;t load brands.</p>
+      <div className="mt-6 rounded-2xl border border-gray-200 bg-white p-6 text-center">
         <button
           type="button"
-          onClick={() => refetch()}
-          className="mt-3 cursor-pointer rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+          onClick={() => void refetch()}
+          className="cursor-pointer rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
         >
           Try again
         </button>
