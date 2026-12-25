@@ -4,7 +4,6 @@ import { LoginPage } from "../pages/auth/login/LoginPage";
 import { DashboardPage } from "../pages/dashboard/DashboardPage";
 import { DriversPage } from "@/pages/drivers/DriversPage";
 import { ProductsPage } from "@/pages/products/ProductsPage";
-import ProductsDetailsPage from "@/pages/products/ProductsDetailsPage";
 import { UsersPage } from "@/pages/users/UsersPage";
 import { BrandsPage } from "@/pages/brands/BrandsPage";
 import { OrdersPage } from "@/pages/orders/OrdersPage";
@@ -12,11 +11,12 @@ import DashboardLayout from "@/layouts/DashboardLayout";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { UserDetailsPage } from "@/pages/users/UserDetailsPage";
 import { BrandStatsPage } from "@/pages/brands/BrandStatsPage";
+import ProductsDetailsPage from "@/pages/products/ProductsDetailsPage";
 import { AIAssistantPage } from "@/pages/ai-assistant/AIAssistantPage";
 
 export const AppRouter = () => {
   return (
-    <BrowserRouter basename={import.meta.env.BASE_URL}>
+    <BrowserRouter>
       <Routes>
         {/* public routes */}
         <Route path={ROUTES.LOGIN} element={<LoginPage />} />
@@ -24,7 +24,6 @@ export const AppRouter = () => {
         {/* protected routes */}
         <Route element={<ProtectedRoute />}>
           <Route element={<DashboardLayout />}>
-
             <Route path={ROUTES.DASHBOARD} element={<DashboardPage />} />
 
             {/* Users Routes */}

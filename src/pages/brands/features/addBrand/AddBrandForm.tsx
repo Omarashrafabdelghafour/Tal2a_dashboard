@@ -10,7 +10,7 @@ import { inputClass } from "@/lib/utils";
 import {
   extractCoordinates,
   isShortGoogleMapsUrl,
-} from "../extractCoordinates";
+} from "../../../../lib/extractCoordinates";
 import { addBrandSchema, type AddBrandFormValues } from "./schema";
 import { useAddBrand } from "./useAddBrand";
 
@@ -18,8 +18,10 @@ type Props = { onSuccess: () => void };
 
 function getAddBrandErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
-    if (!error.response) return "Can't reach the server. Check your connection.";
-    const message = (error.response.data as { message?: unknown } | undefined)?.message;
+    if (!error.response)
+      return "Can't reach the server. Check your connection.";
+    const message = (error.response.data as { message?: unknown } | undefined)
+      ?.message;
     if (typeof message === "string") return message;
   }
   return "Failed to add brand. Please try again.";

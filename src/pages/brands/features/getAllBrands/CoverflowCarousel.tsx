@@ -1,7 +1,12 @@
 import { useId, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { EffectCoverflow, Keyboard, Navigation, Pagination } from "swiper/modules";
+import {
+  EffectCoverflow,
+  Keyboard,
+  Navigation,
+  Pagination,
+} from "swiper/modules";
 
 import "swiper/css";
 import "swiper/css/effect-coverflow";
@@ -52,7 +57,7 @@ export function CoverflowCarousel<T>({
             modifier: 1.15,
             slideShadows: true,
           }}
-          className="tal2a-coverflow-swiper py-10!"
+          className="tal2a-coverflow-swiper "
         >
           {items.map((item) => (
             <SwiperSlide

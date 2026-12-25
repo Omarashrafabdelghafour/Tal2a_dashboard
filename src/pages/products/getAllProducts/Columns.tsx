@@ -13,12 +13,16 @@ const number = new Intl.NumberFormat("en-US");
 const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
 const sortSizes = (sizes: string[]) =>
   [...sizes].sort(
-    (a, b) => SIZE_ORDER.indexOf(a) - SIZE_ORDER.indexOf(b) || Number(a) - Number(b)
+    (a, b) =>
+      SIZE_ORDER.indexOf(a) - SIZE_ORDER.indexOf(b) || Number(a) - Number(b),
   );
 
 // Ask Cloudinary for a small thumbnail instead of the full image
 const thumbnail = (url: string) =>
-  url.replace("/image/upload/", "/image/upload/w_96,h_96,c_fill,f_auto,q_auto/");
+  url.replace(
+    "/image/upload/",
+    "/image/upload/w_96,h_96,c_fill,f_auto,q_auto/",
+  );
 
 function ProductImage({ src, alt }: { src?: string; alt: string }) {
   const [failed, setFailed] = useState(false);
@@ -61,7 +65,11 @@ export const columns: Column[] = [
     id: "description",
     header: "Description",
     cell: (p) => (
-      <p dir="auto" title={p.description} className="line-clamp-2 w-56 text-gray-500">
+      <p
+        dir="auto"
+        title={p.description}
+        className="line-clamp-2 w-56 text-gray-500"
+      >
         {p.description || "—"}
       </p>
     ),
@@ -69,7 +77,9 @@ export const columns: Column[] = [
   {
     id: "brand",
     header: "Brand",
-    cell: (p) => <span className="whitespace-nowrap text-gray-900">{p.brand}</span>,
+    cell: (p) => (
+      <span className="whitespace-nowrap text-gray-900">{p.brand}</span>
+    ),
   },
   {
     id: "price",
@@ -83,14 +93,22 @@ export const columns: Column[] = [
   {
     id: "garment_type",
     header: "Garment type",
-    cell: (p) => <span className="whitespace-nowrap capitalize text-gray-900">{p.garment_type}</span>,
+    cell: (p) => (
+      <span className="whitespace-nowrap capitalize text-gray-900">
+        {p.garment_type}
+      </span>
+    ),
   },
   {
     id: "rating",
     header: "Rating",
     cell: (p) => (
       <span className="inline-flex items-center gap-1 tabular-nums text-gray-900">
-        <Star size={14} aria-hidden="true" className="fill-amber-400 text-amber-400" />
+        <Star
+          size={14}
+          aria-hidden="true"
+          className="fill-amber-400 text-amber-400"
+        />
         {p.rating ?? "—"}
       </span>
     ),
@@ -101,7 +119,10 @@ export const columns: Column[] = [
     cell: (p) => (
       <div className="flex w-44 flex-wrap gap-1">
         {sortSizes(p.sizes ?? []).map((size) => (
-          <span key={size} className="rounded-md bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-700">
+          <span
+            key={size}
+            className="rounded-md bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-700"
+          >
             {size}
           </span>
         ))}
@@ -111,16 +132,24 @@ export const columns: Column[] = [
   {
     id: "owner_email",
     header: "Owner email",
-    cell: (p) => <span className="whitespace-nowrap text-gray-600">{p.owner_email}</span>,
+    cell: (p) => (
+      <span className="whitespace-nowrap text-gray-600">{p.owner_email}</span>
+    ),
   },
   {
     id: "quantity",
     header: "Quantity",
-    cell: (p) => <span className="tabular-nums text-gray-900">{p.quantity ?? "—"}</span>,
+    cell: (p) => (
+      <span className="tabular-nums text-gray-900">{p.quantity ?? "—"}</span>
+    ),
   },
   {
     id: "store_location",
     header: "Store location",
-    cell: (p) => <span className="whitespace-nowrap text-gray-600">{p.store_location}</span>,
+    cell: (p) => (
+      <span className="whitespace-nowrap text-gray-600">
+        {p.store_location}
+      </span>
+    ),
   },
 ];
