@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { ROUTES } from "./routePaths";
 import { LoginPage } from "../pages/auth/login/LoginPage";
 import { DashboardPage } from "../pages/dashboard/DashboardPage";
@@ -17,7 +17,7 @@ import { AIAssistantPage } from "@/pages/ai-assistant/AIAssistantPage";
 
 export const AppRouter = () => {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Routes>
         {/* public routes */}
         <Route path={ROUTES.LOGIN} element={<LoginPage />} />
@@ -59,6 +59,8 @@ export const AppRouter = () => {
             <Route path={ROUTES.AI_ASSISTANT} element={<AIAssistantPage />} />
           </Route>
         </Route>
+
+        <Route path="*" element={<Navigate to={ROUTES.DASHBOARD} replace />} />
       </Routes>
     </BrowserRouter>
   );
