@@ -1,3 +1,4 @@
+import { DriverStatusBadge } from "../DriverStatusBadge";
 import type { Driver } from "../types";
 
 export type Column = {
@@ -42,17 +43,7 @@ export const columns: Column[] = [
   {
     id: "status",
     header: "Status",
-    cell: (driver) => (
-      <span
-        className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium capitalize ${
-          driver.status === "online"
-            ? "bg-green-100 text-green-700"
-            : "bg-gray-100 text-gray-600"
-        }`}
-      >
-        {driver.status}
-      </span>
-    ),
+    cell: (driver) => <DriverStatusBadge status={driver.status} />,
   },
   {
     id: "blocked",

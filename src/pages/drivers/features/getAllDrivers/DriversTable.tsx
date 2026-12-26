@@ -11,6 +11,7 @@ type Props = {
   isLoading: boolean;
   isRefreshing: boolean;
   isError: boolean;
+  hasActiveFilters?: boolean;
   onRetry: () => void;
 };
 
@@ -20,6 +21,7 @@ export function DriversTable({
   isLoading,
   isRefreshing,
   isError,
+  hasActiveFilters = false,
   onRetry,
 }: Props) {
   const navigate = useNavigate();
@@ -34,7 +36,9 @@ export function DriversTable({
     }
   }, [isLoading, isError, drivers.length, onRetry]);
 
-  const emptyMessage = "No drivers yet.";
+  const emptyMessage = hasActiveFilters
+    ? "No drivers match your search or status filter."
+    : "No drivers yet.";
 
   return (
     <div className="w-full overflow-x-auto">

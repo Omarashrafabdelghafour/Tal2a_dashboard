@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 
 import { FormField } from "@/components/ui/shared/FormField";
+import { useAlertStore } from "@/lib/alertStore";
 import { inputClass } from "@/lib/utils";
 import {
   extractCoordinates,
@@ -16,12 +17,11 @@ import { useAddDriver } from "./useAddDriver";
 import { getAddDriverErrorMessage } from "../utils";
 import { CustomButton } from "@/components/ui/shared/CustomBtn";
 
-type Props = { onSuccess: () => void };
+type Props = { onSuccess: () => void; onCancel?: () => void };
 
-export function AddDriverForm({ onSuccess }: Props) {
+export function AddDriverForm({ onSuccess, onCancel }: Props) {
   const { mutate, isPending } = useAddDriver();
   const [showPassword, setShowPassword] = useState(false);
-  const [serverError, setServerError] = useState<string | null>(null);
 
   const {
     register,
@@ -81,9 +81,10 @@ export function AddDriverForm({ onSuccess }: Props) {
   };
 
   const onSubmit = (values: AddDriverFormValues) => {
-    setServerError(null);
+    useAlertStore.getState().clearAlert();
 
     const { gps_url: _unusedUrl, ...payload } = values;
+    void _unusedUrl;
 
     mutate(payload, {
       onSuccess: () => {
@@ -99,7 +100,9 @@ export function AddDriverForm({ onSuccess }: Props) {
           return;
         }
 
-        setServerError(getAddDriverErrorMessage(error));
+        useAlertStore
+          .getState()
+          .showAlert({ message: getAddDriverErrorMessage(error) });
       },
     });
   };
@@ -123,15 +126,6 @@ export function AddDriverForm({ onSuccess }: Props) {
       onSubmit={handleSubmit(onSubmit, onInvalid)}
       className="flex flex-col gap-4"
     >
-      {serverError && (
-        <div
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
-        >
-          {serverError}
-        </div>
-      )}
-
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField
           label="Full name"
@@ -286,7 +280,17 @@ export function AddDriverForm({ onSuccess }: Props) {
         </FormField>
       </div>
 
-      <div className="flex justify-end pt-1">
+      <div className="flex justify-end gap-3 pt-1">
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={isPending}
+            className="h-10 cursor-pointer rounded-lg border border-gray-200 bg-white px-4 text-sm font-medium text-gray-900 transition-colors hover:bg-gray-50 disabled:opacity-60"
+          >
+            Cancel
+          </button>
+        )}
         <CustomButton
           type="submit"
           title="Add Driver"

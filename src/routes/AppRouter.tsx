@@ -3,6 +3,7 @@ import { ROUTES } from "./routePaths";
 import { LoginPage } from "../pages/auth/login/LoginPage";
 import { DashboardPage } from "../pages/dashboard/DashboardPage";
 import { DriversPage } from "@/pages/drivers/DriversPage";
+import { DriverDetailsPage } from "@/pages/drivers/DriverDetailsPage";
 import { ProductsPage } from "@/pages/products/ProductsPage";
 import { UsersPage } from "@/pages/users/UsersPage";
 import { BrandsPage } from "@/pages/brands/BrandsPage";
@@ -48,7 +49,13 @@ export const AppRouter = () => {
             {/* Products Routes */}
 
             <Route path={ROUTES.ORDERS} element={<OrdersPage />} />
+            {/* Drivers Routes */}
             <Route path={ROUTES.DRIVERS} element={<DriversPage />} />
+            <Route
+              path={ROUTES.DRIVERS + "/:id"}
+              element={<DriverDetailsPage />}
+            />
+            {/* Drivers Routes */}
             <Route path={ROUTES.AI_ASSISTANT} element={<AIAssistantPage />} />
           </Route>
         </Route>
