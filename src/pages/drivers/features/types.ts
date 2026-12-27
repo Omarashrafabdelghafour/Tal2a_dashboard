@@ -50,11 +50,15 @@ export type DriversResponse = {
   statusCode: number;
   message: string;
   body:
+    | Driver
     | Driver[]
     | {
-        data: Driver[];
-        pagination: DriversPagination;
+        drivers?: Driver[];
+        total?: number;
+        totalPages?: number;
+        page?: number;
       };
+  total?: number;
 };
 
 export type DriversQuery = {

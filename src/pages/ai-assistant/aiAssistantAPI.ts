@@ -2,7 +2,9 @@ import axiosInstance from "@/lib/axios";
 import type {
   ChatApiResponse,
   ChatOptionsResponse,
+  CreateGarmentTypePayload,
   CreateLexiconPayload,
+  GarmentTypeItem,
   LexiconEntry,
   LexiconType,
   UpdateLexiconPayload,
@@ -98,6 +100,32 @@ export async function updateChatLexiconAPI({
 
 export async function deleteChatLexiconAPI(id: string): Promise<void> {
   await axiosInstance.delete(`/chat/lexicon/${encodeURIComponent(id)}`);
+}
+
+export async function getGarmentTypesAPI(
+  includeInactive = true,
+  signal?: AbortSignal,
+): Promise<GarmentTypeItem[]> {
+  const { data } = await axiosInstance.get<
+    GarmentTypeItem[] | { body?: GarmentTypeItem[]; data?: GarmentTypeItem[] }
+  >("/product/garment-types", {
+    params: { includeInactive },
+    signal,
+  });
+
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.body)) return data.body;
+  if (Array.isArray(data?.data)) return data.data;
+  return [];
+}
+
+export async function createGarmentTypeAPI(
+  payload: CreateGarmentTypePayload,
+): Promise<GarmentTypeItem> {
+  const { data } = await axiosInstance.post<
+    GarmentTypeItem | { body: GarmentTypeItem }
+  >("/product/garment-types", payload);
+  return "body" in data ? data.body : data;
 }
 
 export async function sendChatMessageAPI(

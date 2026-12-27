@@ -73,6 +73,22 @@ export type UpdateLexiconPayload = {
   isActive: boolean;
 };
 
+export type GarmentTypeItem = {
+  _id: string;
+  name: string;
+  sizeCategory: string;
+  isActive: boolean;
+  isDefault?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+export type CreateGarmentTypePayload = {
+  name: string;
+  sizeCategory: string;
+  isActive: boolean;
+};
+
 export type ChatApiResponse = {
   response?: string;
   products?: ChatProduct[];
