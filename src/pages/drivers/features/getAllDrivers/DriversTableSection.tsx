@@ -30,6 +30,8 @@ export function DriversTableSection({
     status: status || undefined,
   });
 
+  console.log("drivers data", data);
+
   const hasActiveFilters = Boolean(search || status);
   const rawTotal = data?.total ?? 0;
   const effectiveTotal =

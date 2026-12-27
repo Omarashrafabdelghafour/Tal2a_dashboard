@@ -17,7 +17,7 @@ import { AIAssistantPage } from "@/pages/ai-assistant/AIAssistantPage";
 
 export const AppRouter = () => {
   return (
-    <BrowserRouter basename={import.meta.env.BASE_URL}>
+    <BrowserRouter>
       <Routes>
         {/* public routes */}
         <Route path={ROUTES.LOGIN} element={<LoginPage />} />
@@ -27,39 +27,43 @@ export const AppRouter = () => {
           <Route element={<DashboardLayout />}>
             <Route path={ROUTES.DASHBOARD} element={<DashboardPage />} />
 
-            {/* Users Routes */}
+            {/* Start Users Routes */}
             <Route path={ROUTES.USERS} element={<UsersPage />} />
             <Route path={ROUTES.USERS + "/:id"} element={<UserDetailsPage />} />
-            {/* Users Routes */}
+            {/* End Users Routes */}
 
-            {/* Brands Routes */}
+            {/*Start Brands Routes */}
             <Route path={ROUTES.BRANDS} element={<BrandsPage />} />
             <Route
               path={ROUTES.BRANDS + "/:brandId/:brandName/stats"}
               element={<BrandStatsPage />}
             />
-            {/* Brands Routes */}
+            {/* End Brands Routes */}
 
-            {/* Products Routes */}
+            {/* Start Products Routes */}
             <Route path={ROUTES.PRODUCTS} element={<ProductsPage />} />
             <Route
               path={ROUTES.PRODUCTS + "/:id"}
               element={<ProductsDetailsPage />}
             />
-            {/* Products Routes */}
+            {/* End Products Routes */}
 
+            {/* Start Orders Routes */}
             <Route path={ROUTES.ORDERS} element={<OrdersPage />} />
-            {/* Drivers Routes */}
+            {/* End Products Routes */}
+
+            {/* Start Drivers Routes */}
             <Route path={ROUTES.DRIVERS} element={<DriversPage />} />
             <Route
               path={ROUTES.DRIVERS + "/:id"}
               element={<DriverDetailsPage />}
             />
-            {/* Drivers Routes */}
+            {/* End Drivers Routes */}
             <Route path={ROUTES.AI_ASSISTANT} element={<AIAssistantPage />} />
           </Route>
         </Route>
 
+        {/* Handles any non existing route */}
         <Route path="*" element={<Navigate to={ROUTES.DASHBOARD} replace />} />
       </Routes>
     </BrowserRouter>

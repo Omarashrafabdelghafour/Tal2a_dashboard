@@ -36,6 +36,7 @@ export function DriversTable({
     }
   }, [isLoading, isError, drivers.length, onRetry]);
 
+  console.log("drivers" + drivers[0]);
   const emptyMessage = hasActiveFilters
     ? "No drivers match your search or status filter."
     : "No drivers yet.";

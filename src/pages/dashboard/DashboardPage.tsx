@@ -4,6 +4,7 @@ import { Package, UserCheck, Users, UserX } from "lucide-react";
 import { PageHeader } from "@/components/ui/shared/PageHeader";
 import { useAlertStore } from "@/lib/alertStore";
 import { useTotalCounts } from "./features/useTotalCounts";
+import { OrderStatusCard } from "./features/OrdersPieChart/OrderStatusCard";
 
 export const DashboardPage = () => {
   const { data, isPending, isError, refetch } = useTotalCounts();
@@ -132,6 +133,7 @@ export const DashboardPage = () => {
           </div>
         </section>
       )}
+      <OrderStatusCard />
     </main>
   );
 };

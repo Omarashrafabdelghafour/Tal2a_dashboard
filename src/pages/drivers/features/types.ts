@@ -1,3 +1,4 @@
+
 export const DriverStatus = {
   OFFLINE: "offline",
   AVAILABLE: "available",
@@ -38,19 +39,22 @@ export type DriversList = {
   total: number;
 };
 
+export type DriversPagination = {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+};
+
 export type DriversResponse = {
   statusCode: number;
   message: string;
   body:
-    | Driver
     | Driver[]
     | {
-        drivers?: Driver[];
-        total?: number;
-        totalPages?: number;
-        page?: number;
+        data: Driver[];
+        pagination: DriversPagination;
       };
-  total?: number;
 };
 
 export type DriversQuery = {
