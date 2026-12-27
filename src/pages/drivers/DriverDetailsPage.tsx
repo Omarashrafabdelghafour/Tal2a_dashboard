@@ -114,11 +114,10 @@ export function DriverDetailsPage() {
             </h1>
             <DriverStatusBadge status={driver.status} />
             <span
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                driver.blocked
-                  ? "bg-red-50 text-red-700"
-                  : "bg-emerald-50 text-emerald-700"
-              }`}
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${driver.blocked
+                ? "bg-red-50 text-red-700"
+                : "bg-emerald-50 text-emerald-700"
+                }`}
             >
               {driver.blocked ? (
                 <ShieldAlert size={12} aria-hidden="true" />

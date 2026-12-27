@@ -12,6 +12,7 @@ import {
   ShoppingBag,
   SlidersHorizontal,
   Sparkles,
+  Tag,
   X,
 } from "lucide-react";
 import axios from "axios";
@@ -20,6 +21,7 @@ import { getAllBrandsAPI } from "@/pages/brands/features/getAllBrands/getAllBran
 import { getChatOptionsAPI, sendChatMessageAPI } from "./aiAssistantAPI";
 import { ChatLexiconTab } from "./components/ChatLexiconTab";
 import { ChatOptionsTab } from "./components/ChatOptionsTab";
+import { GarmentTypesTab } from "./components/GarmentTypesTab";
 import { ProductModal } from "./components/ProductModal";
 import { ProductsPopup } from "./components/ProductsPopup";
 import {
@@ -29,7 +31,7 @@ import {
   type QuickAskOption,
 } from "./types";
 
-type AssistantTab = "chat" | "options" | "lexicon";
+type AssistantTab = "chat" | "options" | "lexicon" | "garment-types";
 
 const DEFAULT_QUICK_PROMPT_OPTIONS: QuickAskOption[] = [
   { label: "All products", query: "Show all products" },
@@ -352,6 +354,7 @@ export const AIAssistantPage = () => {
     { id: "chat", label: "AI Chat", icon: MessageSquare },
     { id: "options", label: "Chat Options", icon: Settings2 },
     { id: "lexicon", label: "AI Lexicon", icon: BookOpen },
+    { id: "garment-types", label: "Garment Types", icon: Tag },
   ];
 
   return (
@@ -390,6 +393,8 @@ export const AIAssistantPage = () => {
       )}
 
       {activeTab === "lexicon" && <ChatLexiconTab />}
+
+      {activeTab === "garment-types" && <GarmentTypesTab />}
 
       {activeTab === "chat" && (
         <div className="flex h-[calc(100vh-12rem)] min-h-[520px] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">

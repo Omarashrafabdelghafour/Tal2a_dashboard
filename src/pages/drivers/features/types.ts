@@ -42,14 +42,14 @@ export type DriversResponse = {
   statusCode: number;
   message: string;
   body:
-    | Driver
-    | Driver[]
-    | {
-        drivers?: Driver[];
-        total?: number;
-        totalPages?: number;
-        page?: number;
-      };
+  | Driver
+  | Driver[]
+  | {
+    drivers?: Driver[];
+    total?: number;
+    totalPages?: number;
+    page?: number;
+  };
   total?: number;
 };
 
