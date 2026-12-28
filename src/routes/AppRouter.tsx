@@ -8,6 +8,7 @@ import { ProductsPage } from "@/pages/products/ProductsPage";
 import { UsersPage } from "@/pages/users/UsersPage";
 import { BrandsPage } from "@/pages/brands/BrandsPage";
 import { OrdersPage } from "@/pages/orders/OrdersPage";
+import { OrderDetailsPage } from "@/pages/orders/OrderDetailsPage";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { UserDetailsPage } from "@/pages/users/UserDetailsPage";
@@ -49,7 +50,13 @@ export const AppRouter = () => {
             {/* End Products Routes */}
 
             {/* Start Orders Routes */}
+            {/* Orders Routes */}
             <Route path={ROUTES.ORDERS} element={<OrdersPage />} />
+            <Route
+              path={ROUTES.ORDERS + "/:id"}
+              element={<OrderDetailsPage />}
+            />
+            {/* Orders Routes */}
             {/* End Products Routes */}
 
             {/* Start Drivers Routes */}

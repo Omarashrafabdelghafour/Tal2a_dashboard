@@ -53,10 +53,17 @@ export type DriversResponse = {
     | Driver
     | Driver[]
     | {
+        data?: Driver[];
         drivers?: Driver[];
         total?: number;
         totalPages?: number;
         page?: number;
+        pagination?: {
+          total?: number;
+          page?: number;
+          limit?: number;
+          totalPages?: number;
+        };
       };
   total?: number;
 };

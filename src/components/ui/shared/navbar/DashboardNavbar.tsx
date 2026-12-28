@@ -1,19 +1,15 @@
 import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 import { Menu, RefreshCw } from "lucide-react";
-import { NavbarSearch } from "./NavbarSearch";
+import { OrderNotificationsBell } from "@/pages/orders/stream/OrderNotificationsBell";
 
 type DashboardNavbarProps = {
   notificationCount?: number;
   onToggleSidebar?: () => void;
-  onSearch?: (query: string) => void;
   onNotificationsClick?: () => void;
   onHelpClick?: () => void;
 };
 
-export function DashboardNavbar({
-  onToggleSidebar,
-  onSearch,
-}: DashboardNavbarProps) {
+export function DashboardNavbar({ onToggleSidebar }: DashboardNavbarProps) {
   const queryClient = useQueryClient();
   const isFetching = useIsFetching() > 0;
 
@@ -32,9 +28,9 @@ export function DashboardNavbar({
         <Menu className="size-5" aria-hidden="true" />
       </button>
 
-      <NavbarSearch onSearch={onSearch} />
-
       <div className="ml-auto flex items-center gap-2">
+        <OrderNotificationsBell />
+
         <button
           type="button"
           onClick={handleRefresh}

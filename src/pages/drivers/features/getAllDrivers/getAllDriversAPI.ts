@@ -1,5 +1,6 @@
 import axiosInstance from "@/lib/axios";
 import type {
+  Driver,
   DriversList,
   DriversQuery,
   DriversResponse,
@@ -10,7 +11,6 @@ export const getAllDriversAPI = async (
   signal?: AbortSignal,
 ): Promise<DriversList> => {
   const trimmedSearch = search?.trim();
-  console.log(trimmedSearch)
   const endpoint = trimmedSearch
     ? "/admin-dashboard/drivers/search"
     : "/driver/get_all_drivers";
@@ -24,17 +24,27 @@ export const getAllDriversAPI = async (
     },
     signal,
   });
-  console.log(data);
 
-  const drivers = Array.isArray(data.body)
-    ? data.body
-    : data.body.data;
+  const body = data.body;
+  let drivers: Driver[] = [];
+  let total = 0;
 
-  const total = Array.isArray(data.body)
-    ? drivers.length
-    : data.body.pagination.total;
+  if (Array.isArray(body)) {
+    drivers = body;
+    total = body.length;
+  } else if (body && typeof body === "object") {
+    if ("data" in body && Array.isArray(body.data)) {
+      drivers = body.data;
+      total = body.pagination?.total ?? body.total ?? drivers.length;
+    } else if ("drivers" in body && Array.isArray(body.drivers)) {
+      drivers = body.drivers;
+      total = body.pagination?.total ?? body.total ?? drivers.length;
+    } else if ("_id" in body) {
+      drivers = [body as Driver];
+      total = 1;
+    }
+  }
 
-    console.log(drivers,"total"+total);
   return {
     drivers,
     total,

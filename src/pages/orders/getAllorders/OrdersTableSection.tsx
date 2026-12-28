@@ -1,7 +1,6 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 
 import { TablePagination } from "@/components/ui/shared/table/TablePagination";
-import { useDebouncedValue } from "./useDebouncedValue";
 import type { Order } from "../types";
 import { useGetAllOrders } from "./useGetAllOrders";
 import { OrdersFilters, type OrderFilterValues } from "./OrdersFilters";
@@ -13,15 +12,15 @@ const EMPTY_FILTERS: OrderFilterValues = { search: "", brand: "", status: "" };
 
 export function OrdersTableSection() {
   const [page, setPage] = useState(1);
+  const [searchInput, setSearchInput] = useState("");
   const [filters, setFilters] = useState<OrderFilterValues>(EMPTY_FILTERS);
 
-  // Typing updates the inputs at once; the API only sees the value after a short pause
-  const search = useDebouncedValue(filters.search.trim());
-  const brand = useDebouncedValue(filters.brand.trim());
+  const search = filters.search.trim();
+  const brand = filters.brand.trim();
 
   const { data, isPending, isError, isFetching, refetch } = useGetAllOrders({
     page,
-    limit: limit,
+    limit,
     status: filters.status || undefined,
     brand: brand || undefined,
     search: search || undefined,
@@ -31,15 +30,37 @@ export function OrdersTableSection() {
 
   const handleFiltersChange = (next: OrderFilterValues) => {
     setFilters(next);
-    setPage(1); // a new filter starts from the first page
+    setPage(1);
+  };
+
+  const handleSearchSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setFilters((prev) => ({ ...prev, search: searchInput.trim() }));
+    setPage(1);
+  };
+
+  const handleClearSearch = () => {
+    setSearchInput("");
+    setFilters((prev) => ({ ...prev, search: "" }));
+    setPage(1);
+  };
+
+  const handleClearAll = () => {
+    setSearchInput("");
+    setFilters(EMPTY_FILTERS);
+    setPage(1);
   };
 
   return (
-    <section className="w-full min-w-0 max-w-full rounded-xl mt-4 border border-gray-200 bg-white">
+    <section className="mt-4 w-full min-w-0 max-w-full rounded-xl border border-gray-200 bg-white">
       <OrdersFilters
+        searchInput={searchInput}
+        onSearchInputChange={setSearchInput}
+        onSearchSubmit={handleSearchSubmit}
+        onClearSearch={handleClearSearch}
         values={filters}
         onChange={handleFiltersChange}
-        onClear={() => handleFiltersChange(EMPTY_FILTERS)}
+        onClear={handleClearAll}
       />
 
       <OrdersTable
@@ -49,7 +70,7 @@ export function OrdersTableSection() {
         isRefreshing={isFetching && !isPending}
         isError={isError}
         hasFilters={hasFilters}
-        onRetry={() => refetch()}
+        onRetry={() => void refetch()}
       />
 
       <TablePagination

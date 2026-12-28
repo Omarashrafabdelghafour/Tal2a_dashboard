@@ -1,3 +1,7 @@
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAlertStore } from "@/lib/alertStore";
+import { ROUTES } from "@/routes/routePaths";
 import type { Order } from "../types";
 import { columns } from "./Columns";
 
@@ -20,6 +24,18 @@ export function OrdersTable({
   hasFilters = false,
   onRetry,
 }: Props) {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isLoading && isError && orders.length === 0) {
+      useAlertStore.getState().showAlert({
+        message: "Couldn't load orders.",
+        actionLabel: "Try again",
+        onAction: onRetry,
+      });
+    }
+  }, [isLoading, isError, orders.length, onRetry]);
+
   return (
     // Only this box scrolls sideways, not the page
     <div className="w-full overflow-x-auto">
@@ -60,18 +76,18 @@ export function OrdersTable({
                 colSpan={columns.length}
                 className="px-4 py-16 text-center text-gray-500"
               >
-                <p>
-                  {isError
-                    ? "Couldn't load orders."
-                    : hasFilters
+                {!isError && (
+                  <p>
+                    {hasFilters
                       ? "No orders match your filters."
                       : "No orders yet."}
-                </p>
+                  </p>
+                )}
                 {isError && (
                   <button
                     type="button"
                     onClick={onRetry}
-                    className="mt-3 rounded-lg border border-gray-200 px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50"
+                    className="cursor-pointer rounded-lg border border-gray-200 px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50"
                   >
                     Try again
                   </button>
@@ -82,7 +98,19 @@ export function OrdersTable({
             orders.map((order) => (
               <tr
                 key={order._id}
-                className="border-t border-gray-100 hover:bg-gray-50/60"
+                tabIndex={0}
+                onClick={() =>
+                  navigate(`${ROUTES.ORDERS}/${encodeURIComponent(order._id)}`)
+                }
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    navigate(
+                      `${ROUTES.ORDERS}/${encodeURIComponent(order._id)}`,
+                    );
+                  }
+                }}
+                className="cursor-pointer border-t border-gray-100 transition-colors hover:bg-gray-50/80 focus-visible:bg-gray-50 focus-visible:outline-none"
               >
                 {columns.map((col) => (
                   <td key={col.id} className="px-4 py-3 align-middle">
