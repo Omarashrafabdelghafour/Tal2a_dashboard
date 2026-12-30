@@ -1,13 +1,26 @@
-import { useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Package, UserCheck, Users, UserX } from "lucide-react";
 
 import { PageHeader } from "@/components/ui/shared/PageHeader";
 import { useAlertStore } from "@/lib/alertStore";
-import { useTotalCounts } from "./features/useTotalCounts";
 import { OrderStatusCard } from "./features/OrdersPieChart/OrderStatusCard";
+import { OrdersTimelineCard } from "./features/OrdersRevenue/OrdersTimelineCard";
+import { Tal2aRevenueButton } from "./features/OrdersRevenue/Tal2aRevenueButton";
+import type { OrdersRevenueQuery } from "./features/OrdersRevenue/types";
+import { useOrdersRevenue } from "./features/OrdersRevenue/useOrdersRevenue";
+import { useTotalCounts } from "./features/useTotalCounts";
 
 export const DashboardPage = () => {
+  const [revenueQuery, setRevenueQuery] = useState<OrdersRevenueQuery>({});
+
   const { data, isPending, isError, refetch } = useTotalCounts();
+  const {
+    data: revenueData,
+    isPending: isRevenuePending,
+    isFetching: isRevenueFetching,
+    isError: isRevenueError,
+    refetch: refetchRevenue,
+  } = useOrdersRevenue(revenueQuery);
 
   useEffect(() => {
     if (!isPending && (isError || !data)) {
@@ -19,19 +32,59 @@ export const DashboardPage = () => {
     }
   }, [isPending, isError, data, refetch]);
 
+  const filterLabel = useMemo(() => {
+    const parts: string[] = [];
+    if (revenueQuery.brand) parts.push(`Brand: ${revenueQuery.brand}`);
+    if (revenueQuery.date) {
+      parts.push(`Date: ${revenueQuery.date}`);
+    } else if (revenueQuery.startDate || revenueQuery.endDate) {
+      parts.push(
+        `${revenueQuery.startDate || "Start"} → ${revenueQuery.endDate || "Now"}`,
+      );
+    }
+    return parts.join(" · ");
+  }, [revenueQuery]);
+
   return (
-    <main>
-      <header className="flex items-center justify-between">
+    <main className="space-y-6">
+      <header className="flex flex-wrap items-start justify-between gap-4">
         <PageHeader
           title="Dashboard"
-          description="Overview of total users and products on Tal2a."
+          description="Overview of orders over time, Tal2a revenue, users and products."
+        />
+
+        <Tal2aRevenueButton
+          data={revenueData}
+          isLoading={isRevenuePending}
+          isFetching={isRevenueFetching}
+          filterLabel={filterLabel}
         />
       </header>
 
+      {/* Top row: Orders over time graph next to Orders by status pie chart */}
+      <section className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+        <div className="min-w-0 xl:col-span-7">
+          <OrdersTimelineCard
+            data={revenueData}
+            isLoading={isRevenuePending}
+            isFetching={isRevenueFetching}
+            isError={isRevenueError}
+            query={revenueQuery}
+            onQueryChange={setRevenueQuery}
+            onRetry={() => void refetchRevenue()}
+          />
+        </div>
+
+        <div className="min-w-0 xl:col-span-5">
+          <OrderStatusCard className="h-full" />
+        </div>
+      </section>
+
+      {/* Bottom row: Users and Products counts */}
       {isPending ? (
         <section
           aria-busy="true"
-          className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2"
+          className="grid grid-cols-1 gap-4 lg:grid-cols-2"
         >
           <div className="flex flex-col gap-4">
             <div className="h-32 animate-pulse rounded-xl border border-gray-200 bg-gray-100/80" />
@@ -43,7 +96,7 @@ export const DashboardPage = () => {
           <div className="h-64 animate-pulse rounded-xl border border-gray-200 bg-gray-100/80 lg:h-auto" />
         </section>
       ) : isError || !data ? (
-        <section className="mt-6 rounded-xl border border-gray-200 bg-white p-8 text-center">
+        <section className="rounded-xl border border-gray-200 bg-white p-8 text-center">
           <button
             type="button"
             onClick={() => void refetch()}
@@ -53,7 +106,7 @@ export const DashboardPage = () => {
           </button>
         </section>
       ) : (
-        <section className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {/* Left column: Total Users rectangle + 2 sub-rectangles underneath */}
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
@@ -133,7 +186,6 @@ export const DashboardPage = () => {
           </div>
         </section>
       )}
-      <OrderStatusCard />
     </main>
   );
 };

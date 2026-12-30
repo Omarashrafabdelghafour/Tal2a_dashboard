@@ -1,4 +1,4 @@
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { ChevronDown, Search, X } from "lucide-react";
 import { useGetAllBrands } from "@/pages/brands/features/getAllBrands/useGetAllBrands";
 import { ORDER_STATUSES, type OrderStatus } from "../types";
@@ -7,7 +7,12 @@ export type OrderFilterValues = {
   search: string;
   brand: string;
   status: OrderStatus | "";
+  date: string;
+  startDate: string;
+  endDate: string;
 };
+
+type DateFilterMode = "all" | "range" | "single";
 
 const STATUS_LABELS: Record<OrderStatus, string> = {
   pending: "Pending",
@@ -41,12 +46,39 @@ export function OrdersFilters({
   onClear,
 }: Props) {
   const { data: brands, isPending: isBrandsLoading } = useGetAllBrands();
+  const [dateMode, setDateMode] = useState<DateFilterMode>(() =>
+    values.date
+      ? "single"
+      : values.startDate || values.endDate
+        ? "range"
+        : "all",
+  );
+
   const hasFilters = !!(
     searchInput ||
     values.search ||
     values.brand ||
-    values.status
+    values.status ||
+    values.date ||
+    values.startDate ||
+    values.endDate
   );
+
+  const handleDateModeChange = (nextMode: DateFilterMode) => {
+    setDateMode(nextMode);
+    if (nextMode === "all") {
+      onChange({ ...values, date: "", startDate: "", endDate: "" });
+    } else if (nextMode === "single") {
+      onChange({ ...values, startDate: "", endDate: "" });
+    } else {
+      onChange({ ...values, date: "" });
+    }
+  };
+
+  const handleClearAll = () => {
+    setDateMode("all");
+    onClear();
+  };
 
   return (
     <div className="flex flex-wrap items-center gap-3 p-4">
@@ -132,10 +164,85 @@ export function OrdersFilters({
         />
       </div>
 
+      {/* Date filter (single UTC day OR inclusive start/end range) */}
+      <div className="inline-flex h-10 items-center rounded-lg border border-gray-200 bg-gray-50 p-1 text-xs">
+        {(
+          [
+            { id: "all", label: "All dates" },
+            { id: "range", label: "Date range" },
+            { id: "single", label: "Single day" },
+          ] as const
+        ).map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => handleDateModeChange(item.id)}
+            className={`cursor-pointer rounded-md px-2.5 py-1 font-medium transition-colors ${
+              dateMode === item.id
+                ? "bg-white text-gray-900 shadow-2xs"
+                : "text-gray-600 hover:text-gray-900"
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      {dateMode === "single" && (
+        <input
+          type="date"
+          aria-label="Filter by specific date"
+          value={values.date}
+          onChange={(e) =>
+            onChange({
+              ...values,
+              date: e.target.value,
+              startDate: "",
+              endDate: "",
+            })
+          }
+          className={`${fieldClass} px-3`}
+        />
+      )}
+
+      {dateMode === "range" && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <input
+            type="date"
+            aria-label="Start date"
+            value={values.startDate}
+            max={values.endDate || undefined}
+            onChange={(e) =>
+              onChange({
+                ...values,
+                date: "",
+                startDate: e.target.value,
+              })
+            }
+            className={`${fieldClass} px-3`}
+          />
+          <span className="text-xs text-gray-400">to</span>
+          <input
+            type="date"
+            aria-label="End date"
+            value={values.endDate}
+            min={values.startDate || undefined}
+            onChange={(e) =>
+              onChange({
+                ...values,
+                date: "",
+                endDate: e.target.value,
+              })
+            }
+            className={`${fieldClass} px-3`}
+          />
+        </div>
+      )}
+
       {hasFilters && (
         <button
           type="button"
-          onClick={onClear}
+          onClick={handleClearAll}
           className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-gray-600 hover:bg-gray-100"
         >
           <X size={14} aria-hidden="true" /> Clear

@@ -8,11 +8,14 @@ import {
   playOrderNotificationSound,
 } from "@/lib/notificationSound";
 import { useAuthStore } from "@/pages/auth/authStore";
-import { dashboardKeys } from "@/pages/dashboard/features/useTotalCounts";
+import { dashboardKeys } from "@/pages/dashboard/features/OrdersPieChart/dashboardKeys";
 import { shortId } from "@/pages/users/features/utils";
 import { ordersKeys } from "../getAllorders/ordersKeys";
 import type { OrderStreamCounts, OrderStreamEvent } from "../types";
 import { useOrderStreamStore } from "./orderStreamStore";
+
+const STALE_AFTER_HIDDEN_MS = 15_000;
+const MIN_RESUME_GAP_MS = 1_000;
 
 function formatEventSummary(event: OrderStreamEvent): string {
   const idLabel = event.orderId ? shortId(event.orderId) : "";
@@ -41,7 +44,7 @@ function parseSseDataPayload(raw: string): OrderStreamEvent | null {
 }
 
 export function useOrderStream() {
-  const accessToken = useAuthStore((s) => s.accessToken);
+  const isAuthenticated = useAuthStore((s) => Boolean(s.accessToken));
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -49,7 +52,7 @@ export function useOrderStream() {
   }, []);
 
   useEffect(() => {
-    if (!accessToken) {
+    if (!isAuthenticated) {
       useOrderStreamStore.getState().reset();
       return;
     }
@@ -61,25 +64,59 @@ export function useOrderStream() {
     let reconnectAttempt = 0;
     let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
     let activeController: AbortController | null = null;
+    let lastConnectStartedAt = 0;
+    let lastStreamActivityAt = 0;
+    let hiddenSince: number | null =
+      document.visibilityState === "hidden" ? Date.now() : null;
+
+    const clearReconnectTimer = () => {
+      if (reconnectTimer !== null) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+      }
+    };
 
     const scheduleReconnect = () => {
       if (cancelled) return;
-      const delayMs = Math.min(30_000, 3000 * Math.pow(1.5, reconnectAttempt));
+      clearReconnectTimer();
+
+      const delayMs =
+        reconnectAttempt === 0
+          ? 500
+          : Math.min(15_000, 2000 * Math.pow(1.5, reconnectAttempt - 1));
+
+      useOrderStreamStore
+        .getState()
+        .setConnectionStatus(
+          reconnectAttempt === 0 ? "connecting" : "disconnected",
+        );
+
       reconnectAttempt += 1;
-      useOrderStreamStore.getState().setConnectionStatus("disconnected");
       reconnectTimer = setTimeout(() => {
-        void connect();
+        reconnectTimer = null;
+        void connect("retry");
       }, delayMs);
     };
 
-    const connect = async () => {
+    const connect = async (
+      reason: "initial" | "retry" | "resume" = "initial",
+    ) => {
       if (cancelled) return;
 
       const token = useAuthStore.getState().accessToken;
       if (!token) return;
 
-      activeController = new AbortController();
-      useOrderStreamStore.getState().setConnectionStatus("connecting");
+      clearReconnectTimer();
+
+      const previousController = activeController;
+      const controller = new AbortController();
+      activeController = controller;
+      lastConnectStartedAt = Date.now();
+      previousController?.abort();
+
+      if (useOrderStreamStore.getState().connectionStatus !== "connected") {
+        useOrderStreamStore.getState().setConnectionStatus("connecting");
+      }
 
       try {
         let response = await fetch(streamUrl, {
@@ -88,7 +125,8 @@ export function useOrderStream() {
             Authorization: `Bearer ${token}`,
             Accept: "text/event-stream",
           },
-          signal: activeController.signal,
+          cache: "no-store",
+          signal: controller.signal,
         });
 
         if (response.status === 401) {
@@ -99,25 +137,37 @@ export function useOrderStream() {
               Authorization: `Bearer ${freshToken}`,
               Accept: "text/event-stream",
             },
-            signal: activeController.signal,
+            cache: "no-store",
+            signal: controller.signal,
           });
         }
+
+        if (cancelled || activeController !== controller) return;
 
         if (!response.ok || !response.body) {
           throw new Error(`Stream failed with status ${response.status}`);
         }
 
         reconnectAttempt = 0;
+        lastStreamActivityAt = Date.now();
         useOrderStreamStore.getState().setConnectionStatus("connected");
+
+        if (reason !== "initial") {
+          void queryClient.invalidateQueries({ queryKey: ordersKeys.all });
+          void queryClient.invalidateQueries({
+            queryKey: dashboardKeys.all,
+          });
+        }
 
         const reader = response.body.getReader();
         const decoder = new TextDecoder("utf-8");
         let buffer = "";
 
-        while (!cancelled) {
+        while (!cancelled && activeController === controller) {
           const { value, done } = await reader.read();
           if (done) break;
 
+          lastStreamActivityAt = Date.now();
           buffer += decoder.decode(value, { stream: true });
           const frames = buffer.split(/\r?\n\r?\n/);
           buffer = frames.pop() ?? "";
@@ -169,28 +219,87 @@ export function useOrderStream() {
 
             void queryClient.invalidateQueries({ queryKey: ordersKeys.all });
             void queryClient.invalidateQueries({
-              queryKey: dashboardKeys.totalCounts(),
+              queryKey: dashboardKeys.all,
             });
           }
         }
 
-        if (!cancelled) {
+        if (!cancelled && activeController === controller) {
+          activeController = null;
           scheduleReconnect();
         }
       } catch (err) {
-        if (cancelled) return;
+        if (cancelled || activeController !== controller) return;
         if (err instanceof DOMException && err.name === "AbortError") return;
+        activeController = null;
         scheduleReconnect();
       }
     };
 
-    void connect();
+    const resumeStream = (hiddenDurationMs: number) => {
+      if (cancelled) return;
+      if (Date.now() - lastConnectStartedAt < MIN_RESUME_GAP_MS) return;
+
+      const status = useOrderStreamStore.getState().connectionStatus;
+
+      if (!activeController || status === "disconnected") {
+        reconnectAttempt = 0;
+        void connect("resume");
+        return;
+      }
+
+      if (status === "connecting") {
+        return;
+      }
+
+      // If the tab was minimized/backgrounded long enough for the socket to go stale silently,
+      // cycle the connection cleanly on return.
+      const idleDurationMs = Date.now() - lastStreamActivityAt;
+      if (
+        hiddenDurationMs >= STALE_AFTER_HIDDEN_MS &&
+        idleDurationMs >= STALE_AFTER_HIDDEN_MS
+      ) {
+        reconnectAttempt = 0;
+        void connect("resume");
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "hidden") {
+        hiddenSince = Date.now();
+        return;
+      }
+
+      const hiddenDurationMs =
+        hiddenSince !== null ? Date.now() - hiddenSince : 0;
+      hiddenSince = null;
+      resumeStream(hiddenDurationMs);
+    };
+
+    const handleFocus = () => {
+      resumeStream(0);
+    };
+
+    const handleOnline = () => {
+      reconnectAttempt = 0;
+      void connect("resume");
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("focus", handleFocus);
+    window.addEventListener("online", handleOnline);
+
+    void connect("initial");
 
     return () => {
       cancelled = true;
-      if (reconnectTimer !== null) clearTimeout(reconnectTimer);
+      clearReconnectTimer();
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("focus", handleFocus);
+      window.removeEventListener("online", handleOnline);
       activeController?.abort();
+      activeController = null;
       useOrderStreamStore.getState().setConnectionStatus("disconnected");
     };
-  }, [accessToken, queryClient]);
+  }, [isAuthenticated, queryClient]);
 }

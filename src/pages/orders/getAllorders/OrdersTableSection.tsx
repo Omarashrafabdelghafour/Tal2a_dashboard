@@ -8,7 +8,14 @@ import { OrdersTable } from "./OrdersTable";
 
 const limit = 10;
 const EMPTY_ORDERS: Order[] = [];
-const EMPTY_FILTERS: OrderFilterValues = { search: "", brand: "", status: "" };
+const EMPTY_FILTERS: OrderFilterValues = {
+  search: "",
+  brand: "",
+  status: "",
+  date: "",
+  startDate: "",
+  endDate: "",
+};
 
 export function OrdersTableSection() {
   const [page, setPage] = useState(1);
@@ -17,16 +24,29 @@ export function OrdersTableSection() {
 
   const search = filters.search.trim();
   const brand = filters.brand.trim();
+  const date = filters.date.trim();
+  const startDate = date ? "" : filters.startDate.trim();
+  const endDate = date ? "" : filters.endDate.trim();
 
   const { data, isPending, isError, isFetching, refetch } = useGetAllOrders({
     page,
     limit,
     status: filters.status || undefined,
+    date: date || undefined,
+    startDate: startDate || undefined,
+    endDate: endDate || undefined,
     brand: brand || undefined,
     search: search || undefined,
   });
 
-  const hasFilters = !!(filters.status || brand || search);
+  const hasFilters = !!(
+    filters.status ||
+    brand ||
+    search ||
+    date ||
+    startDate ||
+    endDate
+  );
 
   const handleFiltersChange = (next: OrderFilterValues) => {
     setFilters(next);

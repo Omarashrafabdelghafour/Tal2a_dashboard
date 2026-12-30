@@ -82,6 +82,9 @@ export type OrdersQuery = {
   page: number;
   limit: number;
   status?: OrderStatus;
+  date?: string;
+  startDate?: string;
+  endDate?: string;
   brand?: string;
   search?: string;
 };

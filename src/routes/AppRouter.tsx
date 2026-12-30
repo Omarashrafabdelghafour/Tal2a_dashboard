@@ -15,6 +15,8 @@ import { UserDetailsPage } from "@/pages/users/UserDetailsPage";
 import { BrandStatsPage } from "@/pages/brands/BrandStatsPage";
 import ProductsDetailsPage from "@/pages/products/ProductsDetailsPage";
 import { AIAssistantPage } from "@/pages/ai-assistant/AIAssistantPage";
+import { ReviewsPage } from "@/pages/reviews/ReviewsPage";
+import { ReviewDetailsPage } from "@/pages/reviews/ReviewDetailsPage";
 
 export const AppRouter = () => {
   return (
@@ -67,6 +69,11 @@ export const AppRouter = () => {
             />
             {/* End Drivers Routes */}
             <Route path={ROUTES.AI_ASSISTANT} element={<AIAssistantPage />} />
+            <Route path={ROUTES.REVIEWS} element={<ReviewsPage />} />
+            <Route
+              path={ROUTES.REVIEWS + "/:id"}
+              element={<ReviewDetailsPage />}
+            />
           </Route>
         </Route>
 

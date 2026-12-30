@@ -3,12 +3,12 @@ import { useOrderCounts } from "./useOrderCounts";
 import { OrderStatusPieChart } from "./OrderStatusPieChart";
 import { toSlices } from "./orderStatusConfig";
 
-export function OrderStatusCard() {
+export function OrderStatusCard({ className = "mt-4" }: { className?: string }) {
   const { data, isPending, isError, refetch } = useOrderCounts();
   const slices = useMemo(() => (data ? toSlices(data) : []), [data]);
 
   return (
-    <section className="min-w-0 rounded-2xl border border-gray-200 bg-white mt-4 p-5">
+    <section className={`min-w-0 rounded-2xl border border-gray-200 bg-white p-5 ${className}`}>
       <header className="flex items-baseline justify-between gap-3">
         <div>
           <h3 className="text-base font-semibold text-gray-900">
